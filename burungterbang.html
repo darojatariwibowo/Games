@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flappy Bird: Misi Huruf</title>
+    <!-- Font modern dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset dan pengaturan dasar */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 12px;
+            transition: background 0.8s ease;
+        }
+
+        body.theme-stage-1 {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        body.theme-stage-2 {
+            background: linear-gradient(135deg, #f97316 0%, #be123c 100%);
+        }
+
+        body.theme-stage-3 {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+        }
+
+        /* Pembungkus utama game */
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 3 / 4;
+            max-height: 86vh;
+            max-height: 86dvh;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(255, 255, 255, 0.32);
+            background-color: #38bdf8;
+        }
+
+        /* Kanvas game */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* HUD bagian atas: Stage, Slot Huruf, dan Tombol Mute */
+        .hud {
+            position: absolute;
+            top: 14px;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-top-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stage-badge {
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(6px);
+            color: #f8fafc;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Wadah slot huruf target */
+        .letter-slots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(6px);
+            padding: 7px 12px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        .letter-slot {
+            width: 30px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 2px dashed rgba(255, 255, 255, 0.55);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .letter-slot.active-target {
+            border-style: solid;
+            border-color: #fde047;
+            background: rgba(254, 240, 138, 0.25);
+            color: #fef08a;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+        }
+
+        .letter-slot.collected {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            border: 2px solid #ffffff;
+            color: #451a03;
+            box-shadow: 0 3px 0 #b45309, 0 0 12px rgba(250, 204, 21, 0.6);
+            transform: scale(1.06);
+            animation: slotPop 0.35s ease;
+        }
+
+        @keyframes slotPop {
+            0% { transform: scale(0.75); }
+            55% { transform: scale(1.22); }
+            100% { transform: scale(1.06); }
+        }
+
+        /* Tombol Mute Suara */
+        .mute-btn {
+            pointer-events: auto;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(6px);
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .mute-btn:hover {
+            background: rgba(15, 23, 42, 0.8);
+            transform: scale(1.08);
+        }
+
+        .mute-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Overlay layar Mulai, Stage Complete, Game Over, dan Kemenangan */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(4px);
+            z-index: 20;
+            padding: 20px;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Kartu UI modern */
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            padding: 24px 22px;
+            width: 100%;
+            max-width: 330px;
+            text-align: center;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.35), 0 6px 0 #cbd5e1;
+            border: 3px solid #ffffff;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.84); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .game-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #0284c7;
+            text-shadow: 0 2px 0 #bae6fd;
+            margin-bottom: 4px;
+            line-height: 1.15;
+        }
+
+        .game-title.stage-clear-title {
+            color: #16a34a;
+            text-shadow: 0 2px 0 #bbf7d0;
+        }
+
+        .game-title.gameover-title {
+            color: #ef4444;
+            text-shadow: 0 2px 0 #fecaca;
+        }
+
+        .game-title.victory-title {
+            color: #d97706;
+            text-shadow: 0 2px 0 #fde68a;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 16px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        /* Daftar 3 Stage di layar awal & kemenangan */
+        .stage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .stage-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .stage-pill.done {
+            background: #fefce8;
+            border-color: #fde047;
+            color: #854d0e;
+        }
+
+        .stage-pill-word {
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #0284c7;
+        }
+
+        .stage-pill.done .stage-pill-word {
+            color: #b45309;
+        }
+
+        /* Papan kata besar untuk Stage Complete */
+        .word-banner {
+            background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #451a03;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 0 #d97706;
+        }
+
+        /* Info statistik Game Over */
+        .stats-box {
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-word-progress {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #0f172a;
+        }
+
+        /* Tombol aksi */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 18px;
+            padding: 13px 18px;
+            font-family: inherit;
+            font-size: 1.12rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #15803d, 0 4px 8px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #cbd5e1;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #94a3b8;
+        }
+
+        .controls-hint {
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-align: center;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="theme-stage-1">
+
+    <div class="game-wrapper" id="gameContainer">
+        <!-- Kanvas HTML5 untuk rendering game -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD Atas: Stage Badge, Tombol Mute, dan Slot Huruf -->
+        <div class="hud">
+            <div class="hud-top-row">
+                <div class="stage-badge" id="stageBadge">Stage 1 / 3</div>
+
+                <button class="mute-btn" id="muteBtn" aria-label="Suara" title="Nyalakan / Matikan Suara">
+                    <svg id="soundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg id="soundOffIcon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Slot progres huruf untuk stage aktif -->
+            <div class="letter-slots hidden" id="letterSlots"></div>
+        </div>
+
+        <!-- 1. Layar Mulai -->
+        <div class="overlay" id="startOverlay">
+            <div class="card">
+                <div style="font-size: 2.6rem; margin-bottom: 4px; line-height: 1;">🐤✨</div>
+                <h1 class="game-title">Flappy Bird:<br>Misi Huruf</h1>
+                <p class="subtitle">Kumpulkan huruf secara berurutan di sela pipa untuk menyelesaikan 3 stage!</p>
+
+                <div class="stage-list">
+                    <div class="stage-pill">
+                        <span>☀️ Stage 1</span>
+                        <span class="stage-pill-word">GEMYLA</span>
+                    </div>
+                    <div class="stage-pill">
+                        <span>🌅 Stage 2</span>
+                        <span class="stage-pill-word">FAIZAN</span>
+                    </div>
+                    <div class="stage-pill">
+                        <span>🌙 Stage 3</span>
+                        <span class="stage-pill-word">DAROJAT</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="startBtn">Mulai</button>
+            </div>
+        </div>
+
+        <!-- 2. Layar Stage Selesai -->
+        <div class="overlay hidden" id="stageClearOverlay">
+            <div class="card">
+                <div style="font-size: 2.6rem; margin-bottom: 6px; line-height: 1;">🎉</div>
+                <h2 class="game-title stage-clear-title" id="stageClearTitle">Stage 1 Selesai!</h2>
+                <p class="subtitle" id="stageClearSubtitle">Hebat! Kamu berhasil mengumpulkan kata:</p>
+                <div class="word-banner" id="stageClearWord">GEMYLA</div>
+                <button class="btn-primary" id="nextStageBtn">Lanjut Stage 2</button>
+            </div>
+        </div>
+
+        <!-- 3. Layar Game Over -->
+        <div class="overlay hidden" id="gameOverOverlay">
+            <div class="card">
+                <div style="font-size: 2.4rem; margin-bottom: 4px; line-height: 1;">💥</div>
+                <h2 class="game-title gameover-title">Game Over</h2>
+                <p class="subtitle" id="gameOverSubtitle">Stage 1 — Ayo coba lagi!</p>
+
+                <div class="stats-box">
+                    <div class="stat-label">Huruf Terkumpul</div>
+                    <div class="stat-word-progress" id="gameOverProgress">G E _ _ _ _</div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" id="retryStageBtn">Coba Lagi</button>
+                    <button class="btn-secondary" id="restartAllBtn">Ulang dari Stage 1</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Layar Kemenangan Akhir -->
+        <div class="overlay hidden" id="victoryOverlay">
+            <div class="card">
+                <div style="font-size: 2.8rem; margin-bottom: 4px; line-height: 1;">🏆🎊</div>
+                <h2 class="game-title victory-title">Selamat! Menang!</h2>
+                <p class="subtitle">Semua 3 stage dan semua huruf berhasil kamu kumpulkan!</p>
+
+                <div class="stage-list">
+                    <div class="stage-pill done">
+                        <span>✅ Stage 1</span>
+                        <span class="stage-pill-word">GEMYLA</span>
+                    </div>
+                    <div class="stage-pill done">
+                        <span>✅ Stage 2</span>
+                        <span class="stage-pill-word">FAIZAN</span>
+                    </div>
+                    <div class="stage-pill done">
+                        <span>✅ Stage 3</span>
+                        <span class="stage-pill-word">DAROJAT</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="playAgainBtn">Main Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-hint">
+        Tekan <b>Spasi</b>, <b>Panah Atas</b>, atau <b>Ketuk Layar</b> untuk terbang
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================
+            // DATA 3 STAGE & TEMA LANGIT
+            // =========================================================
+            const STAGES = [
+                {
+                    id: 1,
+                    name: 'Stage 1',
+                    word: 'GEMYLA',
+                    themeClass: 'theme-stage-1',
+                    speedMultiplier: 1.0,
+                    gapRatio: 0.295,
+                    skyTop: '#38bdf8',
+                    skyMid: '#7dd3fc',
+                    skyBottom: '#e0f2fe',
+                    hillColor: '#86efac',
+                    pipeLight: '#86efac',
+                    pipeMid: '#22c55e',
+                    pipeDark: '#166534',
+                    pipeBorder: '#14532d',
+                    groundTop: '#4ade80',
+                    groundStripe: '#22c55e',
+                    groundDark: '#b47c3e',
+                    groundBase: '#d9a05b',
+                    orbColorA: '#fef08a',
+                    orbColorB: '#f59e0b',
+                    orbGlow: 'rgba(250, 204, 21, 0.7)',
+                    isNight: false,
+                    isSunset: false
+                },
+                {
+                    id: 2,
+                    name: 'Stage 2',
+                    word: 'FAIZAN',
+                    themeClass: 'theme-stage-2',
+                    speedMultiplier: 1.12,
+                    gapRatio: 0.285,
+                    skyTop: '#ea580c',
+                    skyMid: '#fb923c',
+                    skyBottom: '#fde68a',
+                    hillColor: '#9a3412',
+                    pipeLight: '#4ade80',
+                    pipeMid: '#16a34a',
+                    pipeDark: '#14532d',
+                    pipeBorder: '#052e16',
+                    groundTop: '#65a30d',
+                    groundStripe: '#4d7c0f',
+                    groundDark: '#78350f',
+                    groundBase: '#b45309',
+                    orbColorA: '#fef08a',
+                    orbColorB: '#f43f5e',
+                    orbGlow: 'rgba(251, 146, 60, 0.8)',
+                    isNight: false,
+                    isSunset: true
+                },
+                {
+                    id: 3,
+                    name: 'Stage 3',
+                    word: 'DAROJAT',
+                    themeClass: 'theme-stage-3',
+                    speedMultiplier: 1.24,
+                    gapRatio: 0.275,
+                    skyTop: '#0f172a',
+                    skyMid: '#1e1b4b',
+                    skyBottom: '#312e81',
+                    hillColor: '#1e293b',
+                    pipeLight: '#2dd4bf',
+                    pipeMid: '#0d9488',
+                    pipeDark: '#115e59',
+                    pipeBorder: '#042f2e',
+                    groundTop: '#0d9488',
+                    groundStripe: '#0f766e',
+                    groundDark: '#1e293b',
+                    groundBase: '#334155',
+                    orbColorA: '#e0f2fe',
+                    orbColorB: '#38bdf8',
+                    orbGlow: 'rgba(56, 189, 248, 0.85)',
+                    isNight: true,
+                    isSunset: false
+                }
+            ];
+
+            // =========================================================
+            // ELEMEN DOM & KANVAS
+            // =========================================================
+            const container = document.getElementById('gameContainer');
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const stageBadge = document.getElementById('stageBadge');
+            const letterSlotsEl = document.getElementById('letterSlots');
+
+            const startOverlay = document.getElementById('startOverlay');
+            const stageClearOverlay = document.getElementById('stageClearOverlay');
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            const victoryOverlay = document.getElementById('victoryOverlay');
+
+            const startBtn = document.getElementById('startBtn');
+            const nextStageBtn = document.getElementById('nextStageBtn');
+            const retryStageBtn = document.getElementById('retryStageBtn');
+            const restartAllBtn = document.getElementById('restartAllBtn');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+
+            const stageClearTitle = document.getElementById('stageClearTitle');
+            const stageClearWord = document.getElementById('stageClearWord');
+            const gameOverSubtitle = document.getElementById('gameOverSubtitle');
+            const gameOverProgress = document.getElementById('gameOverProgress');
+
+            const muteBtn = document.getElementById('muteBtn');
+            const soundOnIcon = document.getElementById('soundOnIcon');
+            const soundOffIcon = document.getElementById('soundOffIcon');
+
+            let W = 360;
+            let H = 480;
+            let dpr = 1;
+
+            // =========================================================
+            // SISTEM AUDIO (WEB AUDIO API)
+            // =========================================================
+            let audioCtx = null;
+            let isMuted = localStorage.getItem('flappy_huruf_muted') === 'true';
+
+            function updateMuteUI() {
+                if (isMuted) {
+                    soundOnIcon.classList.add('hidden');
+                    soundOffIcon.classList.remove('hidden');
+                } else {
+                    soundOnIcon.classList.remove('hidden');
+                    soundOffIcon.classList.add('hidden');
+                }
+            }
+            updateMuteUI();
+
+            function ensureAudio() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+
+            function playTone(freqStart, freqEnd, duration, type, volume, delay = 0) {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                if (freqEnd !== freqStart) {
+                    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+                }
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            }
+
+            function playSound(name) {
+                if (isMuted || !audioCtx) return;
+                if (name === 'flap') {
+                    playTone(320, 560, 0.1, 'sine', 0.16);
+                } else if (name === 'collect') {
+                    playTone(587.33, 587.33, 0.12, 'triangle', 0.2, 0);
+                    playTone(880, 1046.5, 0.18, 'sine', 0.2, 0.07);
+                } else if (name === 'stageClear') {
+                    playTone(523.25, 523.25, 0.14, 'triangle', 0.2, 0);
+                    playTone(659.25, 659.25, 0.14, 'triangle', 0.2, 0.11);
+                    playTone(783.99, 783.99, 0.18, 'triangle', 0.2, 0.22);
+                    playTone(1046.5, 1046.5, 0.32, 'sine', 0.22, 0.34);
+                } else if (name === 'victory') {
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                    notes.forEach((n, idx) => {
+                        playTone(n, n, idx === notes.length - 1 ? 0.5 : 0.16, 'triangle', 0.22, idx * 0.12);
+                    });
+                } else if (name === 'hit') {
+                    playTone(180, 42, 0.22, 'sawtooth', 0.22);
+                }
+            }
+
+            muteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isMuted = !isMuted;
+                localStorage.setItem('flappy_huruf_muted', String(isMuted));
+                updateMuteUI();
+            });
+
+            // =========================================================
+            // VARIABEL STATUS GAME
+            // =========================================================
+            let state = 'MENU'; // 'MENU' | 'PLAYING' | 'STAGE_CLEAR' | 'GAMEOVER' | 'VICTORY'
+            let currentStageIndex = 0;
+            let collectedCount = 0;
+            let frameTime = 0;
+            let lastTime = 0;
+            let screenShake = 0;
+            let flashAlpha = 0;
+            let groundHeight = 70;
+            let groundOffset = 0;
+
+            const bird = {
+                x: 0,
+                y: 0,
+                radius: 16,
+                vy: 0,
+                rotation: 0,
+                wingPhase: 0
+            };
+
+            let pipes = [];
+            let pipeTimer = 0;
+            let particles = [];
+            let confetti = [];
+            let stars = [];
+
+            let clouds = [
+                { x: 40, y: 80, scale: 0.9, speed: 16 },
+                { x: 210, y: 125, scale: 1.1, speed: 22 },
+                { x: 340, y: 65, scale: 0.72, speed: 13 },
+                { x: 140, y: 185, scale: 0.65, speed: 11 }
+            ];
+
+            function initStars() {
+                stars = [];
+                for (let i = 0; i < 48; i++) {
+                    stars.push({
+                        x: Math.random(),
+                        y: Math.random() * 0.72,
+                        r: 0.8 + Math.random() * 1.8,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 1.5 + Math.random() * 2.5
+                    });
+                }
+            }
+            initStars();
+
+            // =========================================================
+            // FUNGSI HUD & SLOT HURUF
+            // =========================================================
+            function getCurrentStage() {
+                return STAGES[currentStageIndex];
+            }
+
+            function applyTheme() {
+                const st = getCurrentStage();
+                document.body.className = st.themeClass;
+                stageBadge.textContent = `${st.name} / 3`;
+            }
+
+            function renderLetterSlots() {
+                const st = getCurrentStage();
+                letterSlotsEl.innerHTML = '';
+                for (let i = 0; i < st.word.length; i++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'letter-slot';
+                    if (i < collectedCount) {
+                        slot.classList.add('collected');
+                        slot.textContent = st.word[i];
+                    } else if (i === collectedCount) {
+                        slot.classList.add('active-target');
+                        slot.textContent = '_';
+                    } else {
+                        slot.textContent = '_';
+                    }
+                    letterSlotsEl.appendChild(slot);
+                }
+            }
+
+            // =========================================================
+            // PARTIKEL KILAU & KONFETI
+            // =========================================================
+            function spawnSparkles(x, y, colorA, colorB) {
+                for (let i = 0; i < 20; i++) {
+                    const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+                    const speed = 70 + Math.random() * 150;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 0.45 + Math.random() * 0.35,
+                        maxLife: 0.8,
+                        size: 3 + Math.random() * 4,
+                        color: i % 2 === 0 ? colorA : colorB
+                    });
+                }
+            }
+
+            function spawnConfetti() {
+                confetti = [];
+                const colors = ['#facc15', '#38bdf8', '#f43f5e', '#4ade80', '#a855f7', '#fb923c'];
+                for (let i = 0; i < 95; i++) {
+                    confetti.push({
+                        x: Math.random() * W,
+                        y: -Math.random() * H * 0.8,
+                        w: 6 + Math.random() * 6,
+                        h: 4 + Math.random() * 8,
+                        vx: (Math.random() - 0.5) * 90,
+                        vy: 80 + Math.random() * 140,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 10,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            // =========================================================
+            // UKURAN RESPONSIF
+            // =========================================================
+            function resizeCanvas() {
+                const rect = container.getBoundingClientRect();
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                W = rect.width;
+                H = rect.height;
+
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                groundHeight = Math.max(54, Math.min(82, H * 0.14));
+                bird.radius = Math.max(13, Math.min(18, H * 0.03));
+                bird.x = W * 0.26;
+
+                if (state === 'MENU') {
+                    bird.y = (H - groundHeight) * 0.48;
+                }
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // =========================================================
+            // KONTROL TRANSISI STAGE & GAMEPLAY
+            // =========================================================
+            function hideAllOverlays() {
+                startOverlay.classList.add('hidden');
+                stageClearOverlay.classList.add('hidden');
+                gameOverOverlay.classList.add('hidden');
+                victoryOverlay.classList.add('hidden');
+            }
+
+            function startStage(stageIdx) {
+                currentStageIndex = stageIdx;
+                collectedCount = 0;
+                pipes = [];
+                particles = [];
+                pipeTimer = 0.55;
+                screenShake = 0;
+                flashAlpha = 0;
+
+                applyTheme();
+                renderLetterSlots();
+                letterSlotsEl.classList.remove('hidden');
+
+                bird.x = W * 0.26;
+                bird.y = (H - groundHeight) * 0.46;
+                bird.vy = 0;
+                bird.rotation = 0;
+                bird.wingPhase = 0;
+
+                hideAllOverlays();
+                state = 'PLAYING';
+                flap();
+            }
+
+            function flap() {
+                ensureAudio();
+                if (state === 'PLAYING') {
+                    bird.vy = -(H * 0.65);
+                    playSound('flap');
+                }
+            }
+
+            function hasActiveOrb() {
+                return pipes.some(p => p.orb && !p.orb.collected);
+            }
+
+            function spawnPipe() {
+                const st = getCurrentStage();
+                const pipeWidth = Math.max(54, Math.min(72, W * 0.165));
+                const gapHeight = Math.max(132, Math.min(172, H * st.gapRatio));
+                const minTop = 85; // Ruang cukup di bawah HUD
+                const maxTop = H - groundHeight - gapHeight - 58;
+                const topHeight = minTop + Math.random() * Math.max(20, maxTop - minTop);
+
+                // Munculkan 1 orb huruf target jika belum ada orb aktif di layar
+                let orb = null;
+                if (collectedCount < st.word.length && !hasActiveOrb()) {
+                    const targetChar = st.word[collectedCount];
+                    orb = {
+                        letter: targetChar,
+                        offsetY: topHeight + gapHeight * 0.5,
+                        radius: Math.max(18, Math.min(23, H * 0.04)),
+                        collected: false,
+                        pulsePhase: Math.random() * Math.PI * 2
+                    };
+                }
+
+                pipes.push({
+                    x: W + 12,
+                    width: pipeWidth,
+                    topHeight,
+                    gap: gapHeight,
+                    orb
+                });
+            }
+
+            function triggerStageClear() {
+                const st = getCurrentStage();
+                if (currentStageIndex < STAGES.length - 1) {
+                    state = 'STAGE_CLEAR';
+                    playSound('stageClear');
+                    spawnConfetti();
+                    stageClearTitle.textContent = `${st.name} Selesai!`;
+                    stageClearWord.textContent = st.word;
+                    const nextNum = currentStageIndex + 2;
+                    nextStageBtn.textContent = `Lanjut Stage ${nextNum}`;
+                    stageClearOverlay.classList.remove('hidden');
+                } else {
+                    state = 'VICTORY';
+                    playSound('victory');
+                    spawnConfetti();
+                    victoryOverlay.classList.remove('hidden');
+                }
+            }
+
+            function triggerGameOver() {
+                if (state === 'GAMEOVER') return;
+                state = 'GAMEOVER';
+                playSound('hit');
+                screenShake = 10;
+                flashAlpha = 0.6;
+
+                const st = getCurrentStage();
+                gameOverSubtitle.textContent = `${st.name} — Ayo coba lagi!`;
+
+                let progressStr = '';
+                for (let i = 0; i < st.word.length; i++) {
+                    progressStr += (i < collectedCount ? st.word[i] : '_') + ' ';
+                }
+                gameOverProgress.textContent = progressStr.trim();
+
+                setTimeout(() => {
+                    if (state === 'GAMEOVER') {
+                        gameOverOverlay.classList.remove('hidden');
+                    }
+                }, 400);
+            }
+
+            // =========================================================
+            // UPDATE LOGIKA PER FRAME
+            // =========================================================
+            function update(dt) {
+                frameTime += dt;
+                const st = getCurrentStage();
+                const baseSpeed = Math.max(145, W * 0.42);
+                const speed = (state === 'PLAYING') ? baseSpeed * st.speedMultiplier : 0;
+
+                if (state === 'PLAYING' || state === 'MENU') {
+                    groundOffset = (groundOffset + (state === 'MENU' ? baseSpeed * 0.4 : speed) * dt) % 32;
+                }
+
+                // Awan selalu bergerak lembut
+                for (const c of clouds) {
+                    c.x -= c.speed * dt;
+                    if (c.x < -110) {
+                        c.x = W + 60 + Math.random() * 60;
+                        c.y = 45 + Math.random() * ((H - groundHeight) * 0.36);
+                    }
+                }
+
+                // Efek getar & kilat
+                if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 36);
+                if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.6);
+
+                // Perbarui partikel kilau
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 120 * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+
+                // Perbarui konfeti saat Stage Clear / Victory
+                if (state === 'STAGE_CLEAR' || state === 'VICTORY') {
+                    for (const cf of confetti) {
+                        cf.x += cf.vx * dt;
+                        cf.y += cf.vy * dt;
+                        cf.rot += cf.vRot * dt;
+                        if (cf.y > H + 20) {
+                            cf.y = -20;
+                            cf.x = Math.random() * W;
+                        }
+                    }
+                }
+
+                if (state === 'MENU') {
+                    bird.y = (H - groundHeight) * 0.48 + Math.sin(frameTime * 3.5) * 10;
+                    bird.rotation = Math.sin(frameTime * 3.5) * 0.1;
+                    bird.wingPhase += dt * 10;
+                    return;
+                }
+
+                if (state === 'STAGE_CLEAR' || state === 'VICTORY') {
+                    bird.wingPhase += dt * 12;
+                    bird.y += Math.sin(frameTime * 4.5) * 16 * dt;
+                    bird.rotation = Math.sin(frameTime * 4.5) * 0.08;
+                    return;
+                }
+
+                // Fisika burung saat bermain / jatuh game over
+                const gravity = H * 1.9;
+                bird.vy += gravity * dt;
+                bird.y += bird.vy * dt;
+
+                const targetRot = Math.max(-0.5, Math.min(1.25, bird.vy / (H * 0.8)));
+                bird.rotation += (targetRot - bird.rotation) * Math.min(1, dt * 12);
+
+                if (state === 'PLAYING') {
+                    bird.wingPhase += dt * (bird.vy < 0 ? 18 : 9);
+                }
+
+                // Batas atas langit
+                if (bird.y - bird.radius < 0) {
+                    bird.y = bird.radius;
+                    bird.vy = Math.max(0, bird.vy);
+                }
+
+                // Tabrakan tanah
+                if (bird.y + bird.radius >= H - groundHeight) {
+                    bird.y = H - groundHeight - bird.radius;
+                    bird.vy = 0;
+                    if (state === 'PLAYING') triggerGameOver();
+                }
+
+                if (state !== 'PLAYING') return;
+
+                // Spawn pipa
+                pipeTimer -= dt;
+                if (pipeTimer <= 0) {
+                    spawnPipe();
+                    pipeTimer = Math.max(1.3, Math.min(1.75, 300 / speed));
+                }
+
+                // Gerakkan pipa & cek tabrakan / koleksi huruf
+                for (let i = pipes.length - 1; i >= 0; i--) {
+                    const p = pipes[i];
+                    p.x -= speed * dt;
+
+                    // Cek koleksi orb huruf
+                    if (p.orb && !p.orb.collected) {
+                        p.orb.pulsePhase += dt * 5.5;
+                        const orbX = p.x + p.width / 2;
+                        const orbY = p.orb.offsetY + Math.sin(p.orb.pulsePhase) * 6;
+                        const dx = bird.x - orbX;
+                        const dy = bird.y - orbY;
+                        const dist = Math.hypot(dx, dy);
+
+                        if (dist < bird.radius + p.orb.radius + 5) {
+                            p.orb.collected = true;
+                            collectedCount++;
+                            playSound('collect');
+                            spawnSparkles(orbX, orbY, st.orbColorA, st.orbColorB);
+                            renderLetterSlots();
+
+                            if (collectedCount >= st.word.length) {
+                                triggerStageClear();
+                                return;
+                            }
+                        }
+                    }
+
+                    // Deteksi tabrakan pipa (dengan sedikit toleransi agar nyaman dimainkan)
+                    const hitMargin = 3.5;
+                    const birdLeft = bird.x - bird.radius + hitMargin;
+                    const birdRight = bird.x + bird.radius - hitMargin;
+                    const birdTop = bird.y - bird.radius + hitMargin;
+                    const birdBottom = bird.y + bird.radius - hitMargin;
+
+                    const inPipeX = birdRight > p.x && birdLeft < p.x + p.width;
+                    const hitTop = birdTop < p.topHeight;
+                    const hitBottom = birdBottom > p.topHeight + p.gap;
+
+                    if (inPipeX && (hitTop || hitBottom)) {
+                        triggerGameOver();
+                    }
+
+                    if (p.x + p.width < -30) {
+                        pipes.splice(i, 1);
+                    }
+                }
+            }
+
+            // =========================================================
+            // FUNGSI MENGGAMBAR (RENDERING)
+            // =========================================================
+            function drawSky() {
+                const st = getCurrentStage();
+                const grad = ctx.createLinearGradient(0, 0, 0, H - groundHeight);
+                grad.addColorStop(0, st.skyTop);
+                grad.addColorStop(0.62, st.skyMid);
+                grad.addColorStop(1, st.skyBottom);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                if (st.isNight) {
+                    // Bintang berkelip di Stage 3
+                    for (const s of stars) {
+                        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(frameTime * s.speed + s.phase));
+                        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Bulan sabit bercahaya
+                    const moonX = W * 0.8;
+                    const moonY = H * 0.2;
+                    const moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 58);
+                    moonGlow.addColorStop(0, 'rgba(224, 242, 254, 0.85)');
+                    moonGlow.addColorStop(1, 'rgba(224, 242, 254, 0)');
+                    ctx.fillStyle = moonGlow;
+                    ctx.beginPath();
+                    ctx.arc(moonX, moonY, 58, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.beginPath();
+                    ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = st.skyMid;
+                    ctx.beginPath();
+                    ctx.arc(moonX - 8, moonY - 5, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Matahari siang / senja
+                    const sunX = W * 0.82;
+                    const sunY = st.isSunset ? H * 0.34 : H * 0.2;
+                    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 72);
+                    sunGlow.addColorStop(0, st.isSunset ? 'rgba(254, 215, 170, 0.95)' : 'rgba(254, 249, 195, 0.95)');
+                    sunGlow.addColorStop(0.5, st.isSunset ? 'rgba(251, 146, 60, 0.35)' : 'rgba(253, 224, 71, 0.35)');
+                    sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                    ctx.fillStyle = sunGlow;
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, 72, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = st.isSunset ? '#fed7aa' : '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, st.isSunset ? 30 : 24, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function drawClouds() {
+                const st = getCurrentStage();
+                ctx.fillStyle = st.isNight
+                    ? 'rgba(148, 163, 184, 0.22)'
+                    : st.isSunset
+                        ? 'rgba(255, 237, 213, 0.72)'
+                        : 'rgba(255, 255, 255, 0.88)';
+                for (const c of clouds) {
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    ctx.scale(c.scale, c.scale);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                    ctx.arc(18, -8, 22, 0, Math.PI * 2);
+                    ctx.arc(38, 0, 17, 0, Math.PI * 2);
+                    ctx.arc(18, 6, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function drawHills() {
+                const st = getCurrentStage();
+                const baseY = H - groundHeight;
+                ctx.fillStyle = st.hillColor;
+                ctx.beginPath();
+                ctx.moveTo(0, baseY);
+                ctx.quadraticCurveTo(W * 0.18, baseY - 52, W * 0.38, baseY - 12);
+                ctx.quadraticCurveTo(W * 0.62, baseY - 68, W * 0.86, baseY - 18);
+                ctx.quadraticCurveTo(W * 0.96, baseY - 38, W, baseY - 14);
+                ctx.lineTo(W, baseY);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function drawPipeSegment(x, y, w, h, isTop) {
+                if (h <= 0) return;
+                const st = getCurrentStage();
+                const capHeight = 24;
+                const capOverhang = 5;
+
+                const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+                grad.addColorStop(0, st.pipeDark);
+                grad.addColorStop(0.24, st.pipeLight);
+                grad.addColorStop(0.68, st.pipeMid);
+                grad.addColorStop(1, st.pipeDark);
+
+                ctx.fillStyle = grad;
+                ctx.fillRect(x, y, w, h);
+                ctx.strokeStyle = st.pipeBorder;
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x, y, w, h);
+
+                const capY = isTop ? y + h - capHeight : y;
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(x - capOverhang, capY, w + capOverhang * 2, capHeight, 5);
+                } else {
+                    ctx.rect(x - capOverhang, capY, w + capOverhang * 2, capHeight);
+                }
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            function drawLetterOrb(orb, centerX) {
+                const st = getCurrentStage();
+                const y = orb.offsetY + Math.sin(orb.pulsePhase) * 6;
+                const r = orb.radius;
+
+                ctx.save();
+                ctx.translate(centerX, y);
+
+                // Cahaya luar (glow)
+                const glowRadius = r * (1.55 + Math.sin(orb.pulsePhase * 1.5) * 0.15);
+                const glow = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, glowRadius);
+                glow.addColorStop(0, st.orbGlow);
+                glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Badan lencana huruf bulat bercahaya
+                const badgeGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
+                badgeGrad.addColorStop(0, '#ffffff');
+                badgeGrad.addColorStop(0.35, st.orbColorA);
+                badgeGrad.addColorStop(1, st.orbColorB);
+
+                ctx.fillStyle = badgeGrad;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Teks huruf target yang besar & jelas
+                ctx.fillStyle = '#1e293b';
+                ctx.font = `700 ${Math.round(r * 1.15)}px Fredoka, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(orb.letter, 0, 1);
+
+                ctx.restore();
+            }
+
+            function drawPipes() {
+                for (const p of pipes) {
+                    drawPipeSegment(p.x, 0, p.width, p.topHeight, true);
+                    const bottomY = p.topHeight + p.gap;
+                    drawPipeSegment(p.x, bottomY, p.width, H - groundHeight - bottomY, false);
+
+                    if (p.orb && !p.orb.collected) {
+                        drawLetterOrb(p.orb, p.x + p.width / 2);
+                    }
+                }
+            }
+
+            function drawGround() {
+                const st = getCurrentStage();
+                const y = H - groundHeight;
+
+                ctx.fillStyle = st.groundBase;
+                ctx.fillRect(0, y, W, groundHeight);
+
+                ctx.fillStyle = st.groundDark;
+                ctx.fillRect(0, y + 22, W, groundHeight - 22);
+
+                ctx.fillStyle = st.groundTop;
+                ctx.fillRect(0, y, W, 16);
+
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(0, y, W, 4);
+
+                ctx.fillStyle = st.groundStripe;
+                for (let x = -groundOffset; x < W + 32; x += 32) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + 4);
+                    ctx.lineTo(x + 16, y + 4);
+                    ctx.lineTo(x + 6, y + 16);
+                    ctx.lineTo(x - 10, y + 16);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+                ctx.fillRect(0, y + 16, W, 3);
+            }
+
+            function drawBird() {
+                ctx.save();
+                ctx.translate(bird.x, bird.y);
+                ctx.rotate(bird.rotation);
+
+                const r = bird.radius;
+
+                const bodyGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.2, 0, 0, r * 1.15);
+                bodyGrad.addColorStop(0, '#fef08a');
+                bodyGrad.addColorStop(0.6, '#facc15');
+                bodyGrad.addColorStop(1, '#eab308');
+
+                ctx.fillStyle = bodyGrad;
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 1.12, r * 0.92, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const wingAngle = Math.sin(bird.wingPhase) * 0.55;
+                ctx.save();
+                ctx.translate(-r * 0.25, r * 0.08);
+                ctx.rotate(wingAngle);
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath();
+                ctx.ellipse(-r * 0.15, 0, r * 0.58, r * 0.36, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(r * 0.42, -r * 0.26, r * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(r * 0.54, -r * 0.24, r * 0.17, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(r * 0.6, -r * 0.31, r * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fb923c';
+                ctx.beginPath();
+                ctx.moveTo(r * 0.72, -r * 0.04);
+                ctx.lineTo(r * 1.48, r * 0.12);
+                ctx.lineTo(r * 0.68, r * 0.36);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.22, r * 0.26, r * 0.22, r * 0.13, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function drawParticles() {
+                for (const p of particles) {
+                    const alpha = Math.max(0, p.life / p.maxLife);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function drawConfetti() {
+                if (state !== 'STAGE_CLEAR' && state !== 'VICTORY') return;
+                for (const cf of confetti) {
+                    ctx.save();
+                    ctx.translate(cf.x, cf.y);
+                    ctx.rotate(cf.rot);
+                    ctx.fillStyle = cf.color;
+                    ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h);
+                    ctx.restore();
+                }
+            }
+
+            function render() {
+                ctx.save();
+                if (screenShake > 0) {
+                    ctx.translate(
+                        (Math.random() - 0.5) * screenShake,
+                        (Math.random() - 0.5) * screenShake
+                    );
+                }
+
+                drawSky();
+                drawClouds();
+                drawHills();
+                drawPipes();
+                drawGround();
+                drawBird();
+                drawParticles();
+                drawConfetti();
+
+                if (flashAlpha > 0) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+                    ctx.fillRect(0, 0, W, H);
+                }
+                ctx.restore();
+            }
+
+            // =========================================================
+            // LOOP UTAMA
+            // =========================================================
+            function gameLoop(timestamp) {
+                if (!lastTime) lastTime = timestamp;
+                const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+                lastTime = timestamp;
+
+                update(dt);
+                render();
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            // =========================================================
+            // EVENT LISTENER (TOMBOL, SENTUHAN, KEYBOARD)
+            // =========================================================
+            startBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureAudio();
+                startStage(0);
+            });
+
+            nextStageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureAudio();
+                startStage(currentStageIndex + 1);
+            });
+
+            retryStageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureAudio();
+                startStage(currentStageIndex);
+            });
+
+            restartAllBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureAudio();
+                startStage(0);
+            });
+
+            playAgainBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureAudio();
+                startStage(0);
+            });
+
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (state === 'PLAYING') flap();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp') {
+                    e.preventDefault();
+                    ensureAudio();
+                    if (state === 'MENU') {
+                        startStage(0);
+                    } else if (state === 'PLAYING') {
+                        flap();
+                    } else if (state === 'STAGE_CLEAR') {
+                        startStage(currentStageIndex + 1);
+                    } else if (state === 'GAMEOVER' && !gameOverOverlay.classList.contains('hidden')) {
+                        startStage(currentStageIndex);
+                    } else if (state === 'VICTORY') {
+                        startStage(0);
+                    }
+                }
+            });
+
+            window.addEventListener('load', () => {
+                applyTheme();
+                resizeCanvas();
+                requestAnimationFrame(gameLoop);
+            });
+        })();
+    </script>
+</body>
+</html>
