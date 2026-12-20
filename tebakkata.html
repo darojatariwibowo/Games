@@ -89,7 +89,6 @@
       text-align: center;
     }
 
-    /* Menu Kategori */
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -130,7 +129,23 @@
       margin-top: 4px;
     }
 
-    /* Layar Permainan */
+    /* Layar */
+    #menuScreen, #overScreen {
+      width: 100%;
+      text-align: center;
+    }
+
+    #playScreen {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     .hud {
       display: flex;
       justify-content: space-between;
@@ -165,7 +180,6 @@
       line-height: 1.4;
     }
 
-    /* Kotak Jawaban */
     .answer-slots {
       display: flex;
       flex-wrap: wrap;
@@ -173,16 +187,17 @@
       gap: 6px;
       margin-bottom: 18px;
       min-height: 46px;
+      width: 100%;
     }
 
     .slot-btn {
-      width: 40px;
-      height: 44px;
+      width: 38px;
+      height: 42px;
       border-radius: 10px;
       border: 2px dashed rgba(251, 191, 36, 0.55);
       background: rgba(255, 255, 255, 0.06);
       color: #fde047;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -204,7 +219,6 @@
       color: #bbf7d0;
     }
 
-    /* Kotak Huruf Acak */
     .letters-pool {
       display: flex;
       flex-wrap: wrap;
@@ -212,16 +226,17 @@
       gap: 7px;
       margin-bottom: 18px;
       min-height: 46px;
+      width: 100%;
     }
 
     .letter-btn {
-      width: 40px;
-      height: 44px;
+      width: 38px;
+      height: 42px;
       border-radius: 10px;
       border: none;
       background: linear-gradient(135deg, #f8fafc, #cbd5e1);
       color: #0f172a;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 3px 0 #64748b;
@@ -268,8 +283,6 @@
     .tool-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .hidden { display: none !important; }
-
     .main-btn {
       width: 100%;
       border: none;
@@ -287,9 +300,9 @@
 
     @media (max-width: 380px) {
       .slot-btn, .letter-btn {
-        width: 34px;
-        height: 38px;
-        font-size: 1.05rem;
+        width: 32px;
+        height: 36px;
+        font-size: 1rem;
       }
     }
   </style>
@@ -298,38 +311,38 @@
 
   <div class="top-bar">
     <a href="index.html" class="nav-btn" id="portalBackBtn">⬅ Portal Game</a>
-    <button class="nav-btn hidden" id="catBackBtn" onclick="backToCategories()">⬅ Pilih Kategori</button>
-    <button class="sound-btn" id="soundToggle" title="Suara">🔊</button>
+    <button class="nav-btn hidden" id="catBackBtn" type="button">⬅ Pilih Kategori</button>
+    <button class="sound-btn" id="soundToggle" type="button" title="Suara">🔊</button>
   </div>
 
   <div class="game-card">
     <!-- LAYAR PILIH KATEGORI -->
-    <div id="menuScreen" style="width: 100%; text-align: center;">
+    <div id="menuScreen">
       <div class="title">🔤 Tebak Kata</div>
       <div class="subtitle">Pilih kategori yang ingin kamu mainkan!</div>
 
       <div class="cat-grid">
-        <button class="cat-btn c-hewan" onclick="startCategory('hewan')">
+        <button class="cat-btn c-hewan" type="button" data-cat="hewan">
           <span class="cat-icon">🐾</span>
           <span>Nama Hewan</span>
         </button>
-        <button class="cat-btn c-buah" onclick="startCategory('buah')">
+        <button class="cat-btn c-buah" type="button" data-cat="buah">
           <span class="cat-icon">🍎</span>
           <span>Nama Buah</span>
         </button>
-        <button class="cat-btn c-negara" onclick="startCategory('negara')">
+        <button class="cat-btn c-negara" type="button" data-cat="negara">
           <span class="cat-icon">🌍</span>
           <span>Nama Negara</span>
         </button>
-        <button class="cat-btn c-komputer" onclick="startCategory('komputer')">
+        <button class="cat-btn c-komputer" type="button" data-cat="komputer">
           <span class="cat-icon">💻</span>
           <span>Komponen Komputer</span>
         </button>
-        <button class="cat-btn c-jaringan" onclick="startCategory('jaringan')">
+        <button class="cat-btn c-jaringan" type="button" data-cat="jaringan">
           <span class="cat-icon">🌐</span>
           <span>Jaringan & Perangkat</span>
         </button>
-        <button class="cat-btn c-campur" onclick="startCategory('campur')">
+        <button class="cat-btn c-campur" type="button" data-cat="campur">
           <span class="cat-icon">🎲</span>
           <span>Campuran (Semua)</span>
         </button>
@@ -339,11 +352,11 @@
     </div>
 
     <!-- LAYAR PERMAINAN -->
-    <div id="playScreen" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <div id="playScreen" class="hidden">
       <div class="hud">
         <div id="livesDisplay">❤️❤️❤️</div>
         <div>Skor: <span id="scoreDisplay" style="color:#fde047;">0</span></div>
-        <div id="progressText">1/10</div>
+        <div id="progressText">1/8</div>
       </div>
 
       <div class="cat-badge" id="catBadge">Kategori</div>
@@ -355,14 +368,14 @@
       <div class="feedback" id="feedback"></div>
 
       <div class="tools-row">
-        <button class="tool-btn" id="hintBtn" onclick="useHint()">💡 Bantuan (<span id="hintLeft">3</span>)</button>
-        <button class="tool-btn" onclick="reshufflePool()">🔀 Acak</button>
-        <button class="tool-btn" onclick="clearAnswer()">⌫ Hapus</button>
+        <button class="tool-btn" id="hintBtn" type="button">💡 Bantuan (<span id="hintLeft">3</span>)</button>
+        <button class="tool-btn" id="shuffleBtn" type="button">🔀 Acak</button>
+        <button class="tool-btn" id="clearBtn" type="button">⌫ Hapus</button>
       </div>
     </div>
 
     <!-- LAYAR SELESAI -->
-    <div id="overScreen" class="hidden" style="width: 100%; text-align: center;">
+    <div id="overScreen" class="hidden">
       <div class="title" id="overTitle">🎉 Selesai!</div>
       <div class="clue-box" style="font-size:1.1rem; padding:18px;">
         Skor Kamu<br>
@@ -371,7 +384,7 @@
       <div class="high-score-tag" style="margin-bottom:10px;">
         🏆 Skor Tertinggi: <span id="overHighScore">0</span>
       </div>
-      <button class="main-btn" onclick="backToCategories()">🔄 Pilih Kategori Lain</button>
+      <button class="main-btn" id="playAgainBtn" type="button">🔄 Pilih Kategori Lain</button>
       <a href="index.html" class="nav-btn" style="display:block; margin-top:10px; text-align:center;">⬅ Kembali ke Portal Game</a>
     </div>
   </div>
@@ -460,6 +473,9 @@
     const feedback = document.getElementById('feedback');
     const hintLeftEl = document.getElementById('hintLeft');
     const hintBtn = document.getElementById('hintBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
     const soundToggle = document.getElementById('soundToggle');
 
     let questionList = [];
@@ -471,25 +487,37 @@
     let lives = 3;
     let hintsLeft = 3;
     let locked = false;
-    let highScore = Number(localStorage.getItem('tebakKataHighScore')) || 0;
+    let highScore = 0;
     let isSoundOn = true;
+    let audioCtx = null;
 
+    try {
+      highScore = Number(localStorage.getItem('tebakKataHighScore')) || 0;
+    } catch (e) {
+      highScore = 0;
+    }
     document.getElementById('menuHighScore').textContent = highScore;
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playTone(freq, type, duration) {
       if (!isSoundOn) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Abaikan jika browser memblokir suara
+      }
     }
 
     soundToggle.addEventListener('click', () => {
@@ -516,9 +544,11 @@
         });
         questionList = shuffle(all).slice(0, 10);
       } else {
-        questionList = shuffle(wordBank[catKey].items.map(item => ({
+        const data = wordBank[catKey];
+        if (!data) return;
+        questionList = shuffle(data.items.map(item => ({
           ...item,
-          catLabel: wordBank[catKey].label
+          catLabel: data.label
         })));
       }
 
@@ -559,10 +589,8 @@
       hintBtn.disabled = hintsLeft <= 0;
       feedback.textContent = '';
 
-      // Siapkan kotak jawaban kosong
       slots = Array(target.length).fill(null);
 
-      // Acak huruf (pastikan tidak sama persis dengan jawaban)
       let shuffledChars = shuffle(target.split(''));
       if (shuffledChars.join('') === target && target.length > 2) {
         shuffledChars = shuffle(shuffledChars);
@@ -576,18 +604,20 @@
       answerSlotsEl.innerHTML = '';
       slots.forEach((slot, i) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'slot-btn' + (slot ? (slot.hinted ? ' filled hinted' : ' filled') : '');
         btn.textContent = slot ? slot.char : '';
-        btn.onclick = () => removeSlot(i);
+        btn.addEventListener('click', () => removeSlot(i));
         answerSlotsEl.appendChild(btn);
       });
 
       lettersPoolEl.innerHTML = '';
       poolLetters.forEach((item, i) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'letter-btn' + (item.used ? ' used' : '');
         btn.textContent = item.char;
-        btn.onclick = () => pickLetter(i);
+        btn.addEventListener('click', () => pickLetter(i));
         lettersPoolEl.appendChild(btn);
       });
     }
@@ -595,7 +625,7 @@
     function pickLetter(poolIdx) {
       if (locked) return;
       const item = poolLetters[poolIdx];
-      if (item.used) return;
+      if (!item || item.used) return;
 
       const emptyIdx = slots.findIndex(s => s === null);
       if (emptyIdx === -1) return;
@@ -627,4 +657,114 @@
       slots.forEach((s, i) => {
         if (s && !s.hinted) {
           poolLetters[s.poolIdx].used = false;
-          slots
+          slots[i] = null;
+        }
+      });
+      feedback.textContent = '';
+      renderBoard();
+    }
+
+    function reshufflePool() {
+      if (locked) return;
+      playTone(420, 'triangle', 0.08);
+      clearAnswer();
+      poolLetters = shuffle(poolLetters);
+      renderBoard();
+    }
+
+    function useHint() {
+      if (locked || hintsLeft <= 0) return;
+      const target = currentItem.word;
+
+      const targetIdx = slots.findIndex((s, i) => s === null || s.char !== target[i]);
+      if (targetIdx === -1) return;
+
+      if (slots[targetIdx] !== null) {
+        poolLetters[slots[targetIdx].poolIdx].used = false;
+        slots[targetIdx] = null;
+      }
+
+      const neededChar = target[targetIdx];
+      const poolIdx = poolLetters.findIndex(p => !p.used && p.char === neededChar);
+      if (poolIdx === -1) return;
+
+      hintsLeft--;
+      hintLeftEl.textContent = hintsLeft;
+      hintBtn.disabled = hintsLeft <= 0;
+      poolLetters[poolIdx].used = true;
+      slots[targetIdx] = { poolIdx, char: neededChar, hinted: true };
+      playTone(620, 'triangle', 0.12);
+      renderBoard();
+
+      if (slots.every(s => s !== null)) {
+        checkAnswer();
+      }
+    }
+
+    function checkAnswer() {
+      const guess = slots.map(s => s.char).join('');
+      const target = currentItem.word;
+
+      if (guess === target) {
+        locked = true;
+        score += 20;
+        scoreDisplay.textContent = score;
+        playTone(720, 'triangle', 0.2);
+        feedback.style.color = '#4ade80';
+        feedback.textContent = `Benar! "${target}" 🎉`;
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx >= questionList.length) {
+            finishGame(true);
+          } else {
+            loadQuestion();
+          }
+        }, 1000);
+      } else {
+        locked = true;
+        lives--;
+        livesDisplay.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+        playTone(200, 'sawtooth', 0.22);
+        feedback.style.color = '#f87171';
+        feedback.textContent = `Kurang tepat! Coba susun lagi.`;
+        if (lives <= 0) {
+          setTimeout(() => finishGame(false), 1100);
+        } else {
+          setTimeout(() => {
+            locked = false;
+            clearAnswer();
+          }, 900);
+        }
+      }
+    }
+
+    function finishGame(isWin) {
+      if (score > highScore) {
+        highScore = score;
+        try {
+          localStorage.setItem('tebakKataHighScore', highScore);
+        } catch (e) {}
+      }
+      playScreen.classList.add('hidden');
+      overScreen.classList.remove('hidden');
+      document.getElementById('overTitle').textContent = isWin ? '🎉 Hebat, Selesai!' : '💔 Nyawa Habis!';
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('overHighScore').textContent = highScore;
+    }
+
+    // Hubungkan semua tombol kategori dengan event listener
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-cat');
+        startCategory(cat);
+      });
+    });
+
+    catBackBtn.addEventListener('click', backToCategories);
+    playAgainBtn.addEventListener('click', backToCategories);
+    hintBtn.addEventListener('click', useHint);
+    shuffleBtn.addEventListener('click', reshufflePool);
+    clearBtn.addEventListener('click', clearAnswer);
+  </script>
+</body>
+</html>
