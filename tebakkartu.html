@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tebak Kartu (20 Kartu) - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #3b0764 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 14px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(192, 132, 252, 0.45);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #d8b4fe;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 6px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    /* Grid 5 kolom x 4 baris = 20 kartu */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      width: 100%;
+      perspective: 900px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      aspect-ratio: 1 / 1.15;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+      cursor: pointer;
+    }
+
+    .card.flipped,
+    .card.matched {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      cursor: default;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .front {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 900;
+      font-size: 1.4rem;
+    }
+
+    .back {
+      background: #f8fafc;
+      border: 2px solid #c084fc;
+      transform: rotateY(180deg);
+    }
+
+    .card.matched .back {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: white;
+      box-shadow: 0 4px 0 #4c1d95;
+      transition: transform 0.1s;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4c1d95;
+    }
+
+    /* Overlay Menang */
+    .win-banner {
+      display: none;
+      width: 100%;
+      background: rgba(34, 197, 94, 0.2);
+      border: 2px solid #4ade80;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .win-banner h3 {
+      color: #4ade80;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .win-banner p {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 420px) {
+      .board {
+        grid-template-columns: repeat(4, 1fr); /* Di HP jadi 4x5 biar kartu lebih besar */
+        gap: 7px;
+      }
+      .face {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <div class="title">🃏 Tebak Kartu (10 Pasang)</div>
+
+    <div class="stats">
+      <div class="stat-box">Langkah <span id="moves">0</span></div>
+      <div class="stat-box">Pasangan <span id="pairs">0/10</span></div>
+      <div class="stat-box">Waktu <span id="timer">0d</span></div>
+    </div>
+
+    <div class="win-banner" id="winBanner">
+      <h3>🎉 Luar Biasa, Selesai!</h3>
+      <p id="winText"></p>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="actions">
+      <button class="btn" onclick="startNewGame()">🔀 Acak & Main Lagi</button>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const movesEl = document.getElementById('moves');
+    const pairsEl = document.getElementById('pairs');
+    const timerEl = document.getElementById('timer');
+    const winBanner = document.getElementById('winBanner');
+    const winText = document.getElementById('winText');
+    const soundToggle = document.getElementById('soundToggle');
+
+    // 10 emoji berbeda = 10 pasang (20 kartu)
+    const emojis = ['🚀', '🍕', '🐱', '⚽', '🌟', '🎮', '🍉', '🦋', '🎵', '💎'];
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matchedPairs = 0;
+    let seconds = 0;
+    let timerInterval = null;
+    let timerStarted = false;
+    let isSoundOn = true;
+
+    // Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      if (!isSoundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    // Algoritma Fisher-Yates Shuffle agar urutan selalu benar-benar acak
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.textContent = `${seconds}d`;
+      }, 1000);
+    }
+
+    function startNewGame() {
+      // Reset semua status
+      clearInterval(timerInterval);
+      timerStarted = false;
+      seconds = 0;
+      moves = 0;
+      matchedPairs = 0;
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+
+      movesEl.textContent = '0';
+      pairsEl.textContent = '0/10';
+      timerEl.textContent = '0d';
+      winBanner.style.display = 'none';
+
+      // Duplikasi 10 emoji jadi 20 kartu lalu acak
+      const deck = shuffleArray([...emojis, ...emojis]);
+
+      boardEl.innerHTML = '';
+      deck.forEach(emoji => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.emoji = emoji;
+        card.innerHTML = `
+          <div class="face front">?</div>
+          <div class="face back">${emoji}</div>
+        `;
+        card.addEventListener('click', () => flipCard(card));
+        boardEl.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (card.classList.contains('matched')) return;
+
+      startTimer();
+      playTone(440, 'sine', 0.08);
+      card.classList.add('flipped');
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      moves++;
+      movesEl.textContent = moves;
+      checkMatch();
+    }
+
+    function checkMatch() {
+      const isMatch = firstCard.dataset.emoji === secondCard.dataset.emoji;
+      if (isMatch) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        matchedPairs++;
+        pairsEl.textContent = `${matchedPairs}/10`;
+        playTone(680, 'triangle', 0.16);
+        resetTurn();
+
+        if (matchedPairs === emojis.length) {
+          clearInterval(timerInterval);
+          playTone(880, 'triangle', 0.3);
+          winText.textContent = `Kamu menemukan semua 10 pasang dalam ${moves} langkah & ${seconds} detik!`;
+          winBanner.style.display = 'block';
+        }
+      } else {
+        lockBoard = true;
+        playTone(220, 'sawtooth', 0.12);
+        setTimeout(() => {
+          firstCard.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          resetTurn();
+        }, 750);
+      }
+    }
+
+    function resetTurn() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+
+    // Langsung acak dan mulai saat halaman dibuka
+    startNewGame();
+  </script>
+</body>
+</html>
