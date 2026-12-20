@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Kuis Matematika Cepat - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 50%, #1e1b4b 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 16px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* Layar Awal (Pilih Level) */
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .level-btn {
+      border: none;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.12s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .level-btn:active { transform: translateY(2px); }
+    .lvl-easy { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 4px 0 #14532d; }
+    .lvl-med  { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #78350f; }
+    .lvl-hard { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 0 #7f1d1d; }
+
+    /* Layar Permainan */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #4ade80, #facc15, #ef4444);
+      transition: width 0.2s linear;
+    }
+
+    .question-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 26px 16px;
+      text-align: center;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 1.45rem;
+      font-weight: 800;
+      padding: 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.3);
+      border-color: #38bdf8;
+    }
+
+    .opt-btn.correct {
+      background: #16a34a !important;
+      border-color: #4ade80 !important;
+    }
+
+    .opt-btn.wrong {
+      background: #dc2626 !important;
+      border-color: #fca5a5 !important;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    .high-score-tag {
+      font-size: 0.85rem;
+      color: #fde047;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .hidden { display: none !important; }
+
+    .restart-btn {
+      width: 100%;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e3a8a;
+      margin-top: 12px;
+    }
+
+    .restart-btn:active { transform: translateY(2px); }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <!-- LAYAR MENU -->
+    <div id="menuScreen" style="width: 100%; text-align: center;">
+      <div class="title">➕ Kuis Matematika ✖️</div>
+      <div class="subtitle">Pilih tingkat kesulitan dan raih skor tertinggi!</div>
+
+      <div class="level-list">
+        <button class="level-btn lvl-easy" onclick="startGame('easy')">
+          <span>🟢 Mudah</span>
+          <span style="font-size:0.8rem; opacity:0.9;">+ & - (1–20)</span>
+        </button>
+        <button class="level-btn lvl-med" onclick="startGame('medium')">
+          <span>🟡 Sedang</span>
+          <span style="font-size:0.8rem; opacity:0.9;">+ , - , ×</span>
+        </button>
+        <button class="level-btn lvl-hard" onclick="startGame('hard')">
+          <span>🔴 Sulit</span>
+          <span style="font-size:0.8rem; opacity:0.9;">+ , - , × , ÷</span>
+        </button>
+      </div>
+
+      <div class="high-score-tag">🏆 Skor Tertinggi: <span id="menuHighScore">0</span></div>
+    </div>
+
+    <!-- LAYAR PERMAINAN -->
+    <div id="playScreen" class="hidden" style="width: 100%;">
+      <div class="hud">
+        <div id="livesDisplay">❤️❤️❤️</div>
+        <div>Skor: <span id="scoreDisplay" style="color:#fde047;">0</span></div>
+        <div id="timeText">15d</div>
+      </div>
+
+      <div class="timer-bar-bg">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <div class="question-box" id="questionText">5 + 3 = ?</div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="feedback" id="feedback" style="text-align:center;"></div>
+    </div>
+
+    <!-- LAYAR GAME OVER -->
+    <div id="overScreen" class="hidden" style="width: 100%; text-align: center;">
+      <div class="title" style="color:#fde047;">🎉 Permainan Selesai!</div>
+      <div class="question-box" style="font-size:1.6rem; padding:20px;">
+        Skor Akhir<br>
+        <span id="finalScore" style="font-size:2.6rem; color:#4ade80;">0</span>
+      </div>
+      <div class="high-score-tag" style="margin-bottom:10px;">
+        🏆 Skor Tertinggi: <span id="overHighScore">0</span>
+      </div>
+      <button class="restart-btn" onclick="backToMenu()">🔄 Main Lagi / Ganti Level</button>
+    </div>
+  </div>
+
+  <script>
+    const menuScreen = document.getElementById('menuScreen');
+    const playScreen = document.getElementById('playScreen');
+    const overScreen = document.getElementById('overScreen');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const timeText = document.getElementById('timeText');
+    const timerBar = document.getElementById('timerBar');
+    const questionText = document.getElementById('questionText');
+    const optionsGrid = document.getElementById('optionsGrid');
+    const feedback = document.getElementById('feedback');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let level = 'easy';
+    let score = 0;
+    let lives = 3;
+    let highScore = Number(localStorage.getItem('mathQuizHighScore')) || 0;
+    let currentAnswer = 0;
+    let timeLeft = 15;
+    let timerInterval = null;
+    let locked = false;
+    let isSoundOn = true;
+
+    document.getElementById('menuHighScore').textContent = highScore;
+
+    // Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      if (!isSoundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function startGame(selectedLevel) {
+      level = selectedLevel;
+      score = 0;
+      lives = 3;
+      menuScreen.classList.add('hidden');
+      overScreen.classList.add('hidden');
+      playScreen.classList.remove('hidden');
+      updateHud();
+      nextQuestion();
+    }
+
+    function backToMenu() {
+      clearInterval(timerInterval);
+      playScreen.classList.add('hidden');
+      overScreen.classList.add('hidden');
+      document.getElementById('menuHighScore').textContent = highScore;
+      menuScreen.classList.remove('hidden');
+    }
+
+    function updateHud() {
+      scoreDisplay.textContent = score;
+      livesDisplay.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+    }
+
+    function nextQuestion() {
+      locked = false;
+      feedback.textContent = '';
+      clearInterval(timerInterval);
+
+      let a, b, op, qStr;
+
+      if (level === 'easy') {
+        op = ['+', '-'][randInt(0, 1)];
+        a = randInt(1, 20);
+        b = randInt(1, 20);
+        if (op === '-' && b > a) [a, b] = [b, a];
+        currentAnswer = op === '+' ? a + b : a - b;
+        qStr = `${a} ${op} ${b} = ?`;
+      } else if (level === 'medium') {
+        op = ['+', '-', '×'][randInt(0, 2)];
+        if (op === '×') {
+          a = randInt(2, 12);
+          b = randInt(2, 10);
+          currentAnswer = a * b;
+        } else {
+          a = randInt(10, 50);
+          b = randInt(5, 40);
+          if (op === '-' && b > a) [a, b] = [b, a];
+          currentAnswer = op === '+' ? a + b : a - b;
+        }
+        qStr = `${a} ${op} ${b} = ?`;
+      } else {
+        op = ['+', '-', '×', '÷'][randInt(0, 3)];
+        if (op === '÷') {
+          b = randInt(2, 12);
+          currentAnswer = randInt(2, 15);
+          a = b * currentAnswer; // Selalu habis dibagi bulat
+        } else if (op === '×') {
+          a = randInt(5, 15);
+          b = randInt(3, 12);
+          currentAnswer = a * b;
+        } else {
+          a = randInt(20, 100);
+          b = randInt(10, 80);
+          if (op === '-' && b > a) [a, b] = [b, a];
+          currentAnswer = op === '+' ? a + b : a - b;
+        }
+        qStr = `${a} ${op} ${b} = ?`;
+      }
+
+      questionText.textContent = qStr;
+
+      // Buat 4 pilihan jawaban (1 benar + 3 pengecoh unik)
+      const choices = new Set([currentAnswer]);
+      while (choices.size < 4) {
+        const offset = randInt(-10, 10);
+        const fake = currentAnswer + offset;
+        if (fake !== currentAnswer && fake >= 0) {
+          choices.add(fake);
+        }
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      optionsGrid.innerHTML = '';
+      shuffled.forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = val;
+        btn.onclick = () => selectAnswer(btn, val);
+        optionsGrid.appendChild(btn);
+      });
+
+      // Timer 15 detik
+      timeLeft = 15;
+      timeText.textContent = `${timeLeft}d`;
+      timerBar.style.width = '100%';
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timeText.textContent = `${timeLeft}d`;
+        timerBar.style.width = `${(timeLeft / 15) * 100}%`;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleWrong('⏰ Waktu habis!');
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(btn, val) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timerInterval);
+
+      if (val === currentAnswer) {
+        btn.classList.add('correct');
+        score += (level === 'easy' ? 10 : level === 'medium' ? 15 : 20);
+        playTone(660, 'triangle', 0.15);
+        feedback.style.color = '#4ade80';
+        feedback.textContent = 'Benar! 🎉';
+        updateHud();
+        setTimeout(nextQuestion, 800);
+      } else {
+        btn.classList.add('wrong');
+        handleWrong(`Salah! Jawaban: ${currentAnswer}`);
+      }
+    }
+
+    function handleWrong(msg) {
+      locked = true;
+      lives--;
+      playTone(200, 'sawtooth', 0.22);
+      feedback.style.color = '#f87171';
+      feedback.textContent = msg;
+      updateHud();
+
+      // Tunjukkan jawaban yang benar
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = true;
+        if (Number(b.textContent) === currentAnswer) {
+          b.classList.add('correct');
+        }
+      });
+
+      if (lives <= 0) {
+        setTimeout(gameOver, 1100);
+      } else {
+        setTimeout(nextQuestion, 1100);
+      }
+    }
+
+    function gameOver() {
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('mathQuizHighScore', highScore);
+      }
+      playScreen.classList.add('hidden');
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('overHighScore').textContent = highScore;
+      overScreen.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
