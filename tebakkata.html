@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tebak Kata - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #431407 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 14px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* Menu Kategori */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      border: none;
+      padding: 14px 10px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .cat-btn:active { transform: translateY(2px); }
+    .cat-icon { font-size: 1.7rem; }
+
+    .c-hewan { background: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 4px 0 #14532d; }
+    .c-buah  { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 4px 0 #7f1d1d; }
+    .c-negara { background: linear-gradient(135deg, #0ea5e9, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
+    .c-komputer { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 4px 0 #4c1d95; }
+    .c-jaringan { background: linear-gradient(135deg, #14b8a6, #0f766e); box-shadow: 0 4px 0 #134e4a; }
+    .c-campur { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #78350f; }
+
+    .high-score-tag {
+      font-size: 0.88rem;
+      color: #fde047;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Layar Permainan */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .cat-badge {
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid #fbbf24;
+      color: #fde047;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .clue-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    /* Kotak Jawaban */
+    .answer-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      min-height: 46px;
+    }
+
+    .slot-btn {
+      width: 40px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px dashed rgba(251, 191, 36, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fde047;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .slot-btn.filled {
+      border-style: solid;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    .slot-btn.hinted {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.22);
+      color: #bbf7d0;
+    }
+
+    /* Kotak Huruf Acak */
+    .letters-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      min-height: 46px;
+    }
+
+    .letter-btn {
+      width: 40px;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #f8fafc, #cbd5e1);
+      color: #0f172a;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #64748b;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .letter-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #64748b;
+    }
+
+    .letter-btn.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .tools-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tool-btn {
+      flex: 1;
+      border: none;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: white;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .tool-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    .main-btn {
+      width: 100%;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7c2d12;
+      margin-top: 10px;
+    }
+    .main-btn:active { transform: translateY(2px); }
+
+    @media (max-width: 380px) {
+      .slot-btn, .letter-btn {
+        width: 34px;
+        height: 38px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="nav-btn" id="portalBackBtn">⬅ Portal Game</a>
+    <button class="nav-btn hidden" id="catBackBtn" onclick="backToCategories()">⬅ Pilih Kategori</button>
+    <button class="sound-btn" id="soundToggle" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <!-- LAYAR PILIH KATEGORI -->
+    <div id="menuScreen" style="width: 100%; text-align: center;">
+      <div class="title">🔤 Tebak Kata</div>
+      <div class="subtitle">Pilih kategori yang ingin kamu mainkan!</div>
+
+      <div class="cat-grid">
+        <button class="cat-btn c-hewan" onclick="startCategory('hewan')">
+          <span class="cat-icon">🐾</span>
+          <span>Nama Hewan</span>
+        </button>
+        <button class="cat-btn c-buah" onclick="startCategory('buah')">
+          <span class="cat-icon">🍎</span>
+          <span>Nama Buah</span>
+        </button>
+        <button class="cat-btn c-negara" onclick="startCategory('negara')">
+          <span class="cat-icon">🌍</span>
+          <span>Nama Negara</span>
+        </button>
+        <button class="cat-btn c-komputer" onclick="startCategory('komputer')">
+          <span class="cat-icon">💻</span>
+          <span>Komponen Komputer</span>
+        </button>
+        <button class="cat-btn c-jaringan" onclick="startCategory('jaringan')">
+          <span class="cat-icon">🌐</span>
+          <span>Jaringan & Perangkat</span>
+        </button>
+        <button class="cat-btn c-campur" onclick="startCategory('campur')">
+          <span class="cat-icon">🎲</span>
+          <span>Campuran (Semua)</span>
+        </button>
+      </div>
+
+      <div class="high-score-tag">🏆 Skor Tertinggi: <span id="menuHighScore">0</span></div>
+    </div>
+
+    <!-- LAYAR PERMAINAN -->
+    <div id="playScreen" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+      <div class="hud">
+        <div id="livesDisplay">❤️❤️❤️</div>
+        <div>Skor: <span id="scoreDisplay" style="color:#fde047;">0</span></div>
+        <div id="progressText">1/10</div>
+      </div>
+
+      <div class="cat-badge" id="catBadge">Kategori</div>
+      <div class="clue-box" id="clueText">Petunjuk...</div>
+
+      <div class="answer-slots" id="answerSlots"></div>
+      <div class="letters-pool" id="lettersPool"></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="tools-row">
+        <button class="tool-btn" id="hintBtn" onclick="useHint()">💡 Bantuan (<span id="hintLeft">3</span>)</button>
+        <button class="tool-btn" onclick="reshufflePool()">🔀 Acak</button>
+        <button class="tool-btn" onclick="clearAnswer()">⌫ Hapus</button>
+      </div>
+    </div>
+
+    <!-- LAYAR SELESAI -->
+    <div id="overScreen" class="hidden" style="width: 100%; text-align: center;">
+      <div class="title" id="overTitle">🎉 Selesai!</div>
+      <div class="clue-box" style="font-size:1.1rem; padding:18px;">
+        Skor Kamu<br>
+        <span id="finalScore" style="font-size:2.4rem; font-weight:900; color:#4ade80;">0</span>
+      </div>
+      <div class="high-score-tag" style="margin-bottom:10px;">
+        🏆 Skor Tertinggi: <span id="overHighScore">0</span>
+      </div>
+      <button class="main-btn" onclick="backToCategories()">🔄 Pilih Kategori Lain</button>
+      <a href="index.html" class="nav-btn" style="display:block; margin-top:10px; text-align:center;">⬅ Kembali ke Portal Game</a>
+    </div>
+  </div>
+
+  <script>
+    const wordBank = {
+      hewan: {
+        label: '🐾 Nama Hewan',
+        items: [
+          { word: 'KANGURU', clue: 'Hewan berkantong dari Australia yang suka melompat.' },
+          { word: 'JERAPAH', clue: 'Hewan darat tertinggi dengan leher sangat panjang.' },
+          { word: 'KOMODO', clue: 'Kadal raksasa langka asli Indonesia.' },
+          { word: 'PINGUIN', clue: 'Burung yang tidak bisa terbang tapi pandai berenang di kutub.' },
+          { word: 'HARIMAU', clue: 'Kucing besar berbulu belang hitam dan oranye.' },
+          { word: 'KELELAWAR', clue: 'Satu-satunya mamalia yang bisa terbang di malam hari.' },
+          { word: 'LUMBALUMBA', clue: 'Mamalia laut yang cerdas dan suka melompat.' },
+          { word: 'CENDRAWASIH', clue: 'Burung surga berbulu indah dari Papua.' }
+        ]
+      },
+      buah: {
+        label: '🍎 Nama Buah',
+        items: [
+          { word: 'SEMANGKA', clue: 'Buah besar berkulit hijau, berdaging merah dan berair.' },
+          { word: 'RAMBUTAN', clue: 'Buah tropis berkulit merah dan berambut.' },
+          { word: 'MANGGIS', clue: 'Dijuluki ratu buah, berkulit ungu dengan isi putih manis.' },
+          { word: 'ALPUKAT', clue: 'Buah lembut berwarna hijau, sering dibuat jus.' },
+          { word: 'BELIMBING', clue: 'Buah kuning yang berbentuk seperti bintang saat dipotong.' },
+          { word: 'STROBERI', clue: 'Buah kecil berwarna merah dengan bintik biji di luar.' },
+          { word: 'DUKU', clue: 'Buah bulat kecil berkulit kuning kecokelatan asal Sumatra Selatan.' },
+          { word: 'DURIAN', clue: 'Dijuluki raja buah dengan kulit berduri dan aroma khas.' }
+        ]
+      },
+      negara: {
+        label: '🌍 Nama Negara',
+        items: [
+          { word: 'INDONESIA', clue: 'Negara kepulauan terbesar dengan lambang Garuda.' },
+          { word: 'JEPANG', clue: 'Dikenal sebagai Negeri Matahari Terbit.' },
+          { word: 'MALAYSIA', clue: 'Negara tetangga dengan Menara Kembar Petronas.' },
+          { word: 'MESIR', clue: 'Terkenal dengan Piramida dan Sungai Nil.' },
+          { word: 'BRASIL', clue: 'Negara Amerika Selatan terkenal dengan sepak bola & hutan Amazon.' },
+          { word: 'ITALIA', clue: 'Negara berbentuk sepatu bot, asal pizza dan Menara Pisa.' },
+          { word: 'AUSTRALIA', clue: 'Benua sekaligus negara habitat kanguru.' },
+          { word: 'KANADA', clue: 'Negara di utara Amerika dengan lambang daun maple.' }
+        ]
+      },
+      komputer: {
+        label: '💻 Komponen Komputer',
+        items: [
+          { word: 'PROSESOR', clue: 'Otak komputer yang menjalankan semua perintah (CPU).' },
+          { word: 'HARDDISK', clue: 'Media penyimpanan data permanen di dalam komputer.' },
+          { word: 'MONITOR', clue: 'Layar untuk menampilkan gambar dan antarmuka komputer.' },
+          { word: 'KEYBOARD', clue: 'Papan tombol untuk mengetik huruf dan angka.' },
+          { word: 'MOUSE', clue: 'Perangkat kecil untuk menggerakkan kursor di layar.' },
+          { word: 'MAINBOARD', clue: 'Papan sirkuit utama tempat semua komponen terpasang.' },
+          { word: 'PRINTER', clue: 'Perangkat keluaran untuk mencetak dokumen ke kertas.' },
+          { word: 'SCANNER', clue: 'Alat untuk memindai dokumen fisik menjadi file digital.' }
+        ]
+      },
+      jaringan: {
+        label: '🌐 Jaringan & Perangkat',
+        items: [
+          { word: 'ROUTER', clue: 'Perangkat yang mengatur lalu lintas data antar jaringan.' },
+          { word: 'SWITCH', clue: 'Alat penghubung banyak komputer dalam jaringan LAN.' },
+          { word: 'MODEM', clue: 'Alat pengubah sinyal digital dan analog agar bisa internetan.' },
+          { word: 'FIREWALL', clue: 'Sistem keamanan yang menyaring akses jaringan berbahaya.' },
+          { word: 'ETHERNET', clue: 'Teknologi koneksi jaringan lokal menggunakan kabel.' },
+          { word: 'HOTSPOT', clue: 'Titik akses internet nirkabel (Wi-Fi) untuk berbagi koneksi.' },
+          { word: 'SERVER', clue: 'Komputer pusat yang melayani permintaan data dari klien.' },
+          { word: 'PROXYSERVER', clue: 'Perantara permintaan klien ke internet untuk keamanan/cache.' }
+        ]
+      }
+    };
+
+    const menuScreen = document.getElementById('menuScreen');
+    const playScreen = document.getElementById('playScreen');
+    const overScreen = document.getElementById('overScreen');
+    const portalBackBtn = document.getElementById('portalBackBtn');
+    const catBackBtn = document.getElementById('catBackBtn');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progressText = document.getElementById('progressText');
+    const catBadge = document.getElementById('catBadge');
+    const clueText = document.getElementById('clueText');
+    const answerSlotsEl = document.getElementById('answerSlots');
+    const lettersPoolEl = document.getElementById('lettersPool');
+    const feedback = document.getElementById('feedback');
+    const hintLeftEl = document.getElementById('hintLeft');
+    const hintBtn = document.getElementById('hintBtn');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let questionList = [];
+    let currentIdx = 0;
+    let currentItem = null;
+    let poolLetters = [];
+    let slots = [];
+    let score = 0;
+    let lives = 3;
+    let hintsLeft = 3;
+    let locked = false;
+    let highScore = Number(localStorage.getItem('tebakKataHighScore')) || 0;
+    let isSoundOn = true;
+
+    document.getElementById('menuHighScore').textContent = highScore;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      if (!isSoundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startCategory(catKey) {
+      if (catKey === 'campur') {
+        const all = [];
+        Object.keys(wordBank).forEach(k => {
+          wordBank[k].items.forEach(item => {
+            all.push({ ...item, catLabel: wordBank[k].label });
+          });
+        });
+        questionList = shuffle(all).slice(0, 10);
+      } else {
+        questionList = shuffle(wordBank[catKey].items.map(item => ({
+          ...item,
+          catLabel: wordBank[catKey].label
+        })));
+      }
+
+      currentIdx = 0;
+      score = 0;
+      lives = 3;
+      hintsLeft = 3;
+
+      menuScreen.classList.add('hidden');
+      overScreen.classList.add('hidden');
+      playScreen.classList.remove('hidden');
+      portalBackBtn.classList.add('hidden');
+      catBackBtn.classList.remove('hidden');
+
+      loadQuestion();
+    }
+
+    function backToCategories() {
+      playScreen.classList.add('hidden');
+      overScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      catBackBtn.classList.add('hidden');
+      portalBackBtn.classList.remove('hidden');
+      document.getElementById('menuHighScore').textContent = highScore;
+    }
+
+    function loadQuestion() {
+      locked = false;
+      currentItem = questionList[currentIdx];
+      const target = currentItem.word;
+
+      catBadge.textContent = currentItem.catLabel;
+      clueText.textContent = `💡 Petunjuk: ${currentItem.clue}`;
+      progressText.textContent = `${currentIdx + 1}/${questionList.length}`;
+      scoreDisplay.textContent = score;
+      livesDisplay.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+      hintLeftEl.textContent = hintsLeft;
+      hintBtn.disabled = hintsLeft <= 0;
+      feedback.textContent = '';
+
+      // Siapkan kotak jawaban kosong
+      slots = Array(target.length).fill(null);
+
+      // Acak huruf (pastikan tidak sama persis dengan jawaban)
+      let shuffledChars = shuffle(target.split(''));
+      if (shuffledChars.join('') === target && target.length > 2) {
+        shuffledChars = shuffle(shuffledChars);
+      }
+      poolLetters = shuffledChars.map((ch, idx) => ({ id: idx, char: ch, used: false }));
+
+      renderBoard();
+    }
+
+    function renderBoard() {
+      answerSlotsEl.innerHTML = '';
+      slots.forEach((slot, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'slot-btn' + (slot ? (slot.hinted ? ' filled hinted' : ' filled') : '');
+        btn.textContent = slot ? slot.char : '';
+        btn.onclick = () => removeSlot(i);
+        answerSlotsEl.appendChild(btn);
+      });
+
+      lettersPoolEl.innerHTML = '';
+      poolLetters.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'letter-btn' + (item.used ? ' used' : '');
+        btn.textContent = item.char;
+        btn.onclick = () => pickLetter(i);
+        lettersPoolEl.appendChild(btn);
+      });
+    }
+
+    function pickLetter(poolIdx) {
+      if (locked) return;
+      const item = poolLetters[poolIdx];
+      if (item.used) return;
+
+      const emptyIdx = slots.findIndex(s => s === null);
+      if (emptyIdx === -1) return;
+
+      playTone(500, 'sine', 0.06);
+      item.used = true;
+      slots[emptyIdx] = { poolIdx, char: item.char, hinted: false };
+      renderBoard();
+
+      if (slots.every(s => s !== null)) {
+        checkAnswer();
+      }
+    }
+
+    function removeSlot(slotIdx) {
+      if (locked) return;
+      const slot = slots[slotIdx];
+      if (!slot || slot.hinted) return;
+
+      playTone(300, 'sine', 0.05);
+      poolLetters[slot.poolIdx].used = false;
+      slots[slotIdx] = null;
+      feedback.textContent = '';
+      renderBoard();
+    }
+
+    function clearAnswer() {
+      if (locked) return;
+      slots.forEach((s, i) => {
+        if (s && !s.hinted) {
+          poolLetters[s.poolIdx].used = false;
+          slots
