@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Game - Game Kecil Buat Happy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #ec4899 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      padding-bottom: 50px;
+    }
+
+    /* Header / Navbar */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #0f172a;
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      box-shadow: 0 3px 0 #b91c1c;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 8px 16px;
+      border: 2px solid #e2e8f0;
+      width: 240px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    /* Hero Banner */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 24px;
+      padding: 28px 24px;
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+
+    /* Section Bars ala Poki */
+    .section-box {
+      border-radius: 28px;
+      padding: 22px 20px 26px;
+      margin-bottom: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .section-popular {
+      background: #fef08a; /* Kuning ceria */
+    }
+
+    .section-new {
+      background: #e9d5ff; /* Ungu pastel */
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Grid Kartu Game */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 12px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .game-card.coming-soon {
+      opacity: 0.78;
+      cursor: default;
+    }
+
+    .game-card.coming-soon:hover {
+      transform: none;
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    .thumb {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+    }
+
+    .thumb-flappy {
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 65%, #4ade80 65%, #16a34a 100%);
+    }
+
+    .thumb-snake {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .thumb-tictactoe {
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+    }
+
+    .thumb-memory {
+      background: linear-gradient(135deg, #8b5cf6, #c084fc);
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-live {
+      background: #10b981;
+      color: white;
+    }
+
+    .badge-soon {
+      background: #475569;
+      color: white;
+    }
+
+    .card-info {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: white;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .play-btn {
+      margin-top: 6px;
+      display: inline-block;
+      text-align: center;
+      background: #3b82f6;
+      color: white;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      font-size: 0.9rem;
+      margin-top: 20px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .thumb {
+        height: 115px;
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">
+      <span class="logo-badge">🎮 GAMES</span>
+      <span>Darojat</span>
+    </a>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Cari game..." onkeyup="filterGames()" />
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Game Kecil Buat Happy 🚀</h1>
+      <p>Pilih game seru di bawah ini dan langsung mainkan gratis di browser!</p>
+    </div>
+
+    <!-- Kategori Game Populer -->
+    <section class="section-box section-popular">
+      <h2 class="section-title">🔥 Game Populer</h2>
+      <div class="games-grid" id="popularGrid">
+
+        <!-- GAME 1: Burung Terbang (SUDAH AKTIF) -->
+        <a href="burungterbang.html" class="game-card" data-name="burung terbang flappy bird misi huruf gemyla faizan darojat">
+          <div class="thumb thumb-flappy">
+            <span class="badge badge-live">Siap Main</span>
+            🐦
+          </div>
+          <div class="card-info">
+            <div class="card-title">Burung Terbang</div>
+            <div class="card-desc">3 Stage Misi Huruf!</div>
+            <span class="play-btn">Main Sekarang ▶</span>
+          </div>
+        </a>
+
+        <!-- SLOT GAME 2 -->
+        <div class="game-card coming-soon" data-name="snake ular klasik">
+          <div class="thumb thumb-snake">
+            <span class="badge badge-soon">Segera</span>
+            🐍
+          </div>
+          <div class="card-info">
+            <div class="card-title">Ular Klasik</div>
+            <div class="card-desc">Segera hadir</div>
+          </div>
+        </div>
+
+        <!-- SLOT GAME 3 -->
+        <div class="game-card coming-soon" data-name="tic tac toe xox">
+          <div class="thumb thumb-tictactoe">
+            <span class="badge badge-soon">Segera</span>
+            ❌⭕
+          </div>
+          <div class="card-info">
+            <div class="card-title">Tic-Tac-Toe</div>
+            <div class="card-desc">Segera hadir</div>
+          </div>
+        </div>
+
+        <!-- SLOT GAME 4 -->
+        <div class="game-card coming-soon" data-name="memory card tebak kartu">
+          <div class="thumb thumb-memory">
+            <span class="badge badge-soon">Segera</span>
+            🃏
+          </div>
+          <div class="card-info">
+            <div class="card-title">Tebak Kartu</div>
+            <div class="card-desc">Segera hadir</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      Dibuat dengan semangat oleh <strong>darojatariwibowo</strong> • Game Kecil Buat Happy Dari AI
+    </footer>
+  </div>
+
+  <script>
+    function filterGames() {
+      const input = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.game-card');
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name').toLowerCase();
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        if (name.includes(input) || title.includes(input)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
