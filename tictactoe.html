@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tic-Tac-Toe (XOX) - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 50%, #4c0519 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 16px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(251, 113, 133, 0.45);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fda4af;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Pilihan Mode */
+    .mode-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+      width: 100%;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #f43f5e;
+      color: white;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Papan Skor */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .score-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 6px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .score-box span {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .score-x span { color: #38bdf8; }
+    .score-draw span { color: #fde047; }
+    .score-o span { color: #fb7185; }
+
+    .status {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 14px;
+      min-height: 24px;
+      text-align: center;
+    }
+
+    /* Papan 3x3 */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 18px;
+    }
+
+    .cell {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .cell:hover:not(.taken) {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(1.03);
+    }
+
+    .cell.x { color: #38bdf8; }
+    .cell.o { color: #fb7185; }
+
+    .cell.win {
+      background: rgba(74, 222, 128, 0.25);
+      border-color: #4ade80;
+      transform: scale(1.05);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: white;
+      box-shadow: 0 4px 0 #9f1239;
+    }
+
+    .btn-reset-score {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <div class="title">❌ Tic-Tac-Toe ⭕</div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeAi" onclick="setMode('ai')">🤖 Lawan AI</button>
+      <button class="mode-btn" id="modePvp" onclick="setMode('pvp')">👥 2 Pemain</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-box score-x">Pemain X <span id="scoreX">0</span></div>
+      <div class="score-box score-draw">Seri <span id="scoreDraw">0</span></div>
+      <div class="score-box score-o" id="labelO">AI (O) <span id="scoreO">0</span></div>
+    </div>
+
+    <div class="status" id="status">Giliran Pemain X</div>
+
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-restart" onclick="restartGame()">Main Lagi 🔄</button>
+      <button class="btn btn-reset-score" onclick="resetScores()">Reset Skor</button>
+    </div>
+  </div>
+
+  <script>
+    const cells = document.querySelectorAll('.cell');
+    const statusEl = document.getElementById('status');
+    const scoreXEl = document.getElementById('scoreX');
+    const scoreOEl = document.getElementById('scoreO');
+    const scoreDrawEl = document.getElementById('scoreDraw');
+    const labelO = document.getElementById('labelO');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let mode = 'ai'; // 'ai' atau 'pvp'
+    let scores = { X: 0, O: 0, draw: 0 };
+    let isSoundOn = true;
+
+    const winPatterns = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    // Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      if (!isSoundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    function setMode(selectedMode) {
+      mode = selectedMode;
+      document.getElementById('modeAi').classList.toggle('active', mode === 'ai');
+      document.getElementById('modePvp').classList.toggle('active', mode === 'pvp');
+      labelO.innerHTML = mode === 'ai'
+        ? `AI (O) <span id="scoreO">${scores.O}</span>`
+        : `Pemain O <span id="scoreO">${scores.O}</span>`;
+      restartGame();
+    }
+
+    cells.forEach(cell => {
+      cell.addEventListener('click', () => {
+        const index = cell.getAttribute('data-index');
+        if (board[index] !== '' || !gameActive) return;
+        if (mode === 'ai' && currentPlayer === 'O') return;
+
+        makeMove(index, currentPlayer);
+
+        if (gameActive && mode === 'ai' && currentPlayer === 'O') {
+          statusEl.textContent = 'AI sedang berpikir...';
+          setTimeout(aiMove, 450);
+        }
+      });
+    });
+
+    function makeMove(index, player) {
+      board[index] = player;
+      const cell = cells[index];
+      cell.textContent = player;
+      cell.classList.add('taken', player.toLowerCase());
+      playTone(player === 'X' ? 520 : 380, 'sine', 0.1);
+
+      const winCombo = checkWin(player);
+      if (winCombo) {
+        gameActive = false;
+        winCombo.forEach(i => cells[i].classList.add('win'));
+        scores[player]++;
+        updateScoreDisplay();
+        playTone(720, 'triangle', 0.25);
+        statusEl.textContent = (mode === 'ai' && player === 'O')
+          ? 'AI (O) Menang! 🤖'
+          : `Pemain ${player} Menang! 🎉`;
+        return;
+      }
+
+      if (board.every(val => val !== '')) {
+        gameActive = false;
+        scores.draw++;
+        updateScoreDisplay();
+        playTone(250, 'sawtooth', 0.2);
+        statusEl.textContent = 'Hasil Seri! 🤝';
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusEl.textContent = `Giliran Pemain ${currentPlayer}`;
+    }
+
+    function aiMove() {
+      if (!gameActive) return;
+
+      // 1. Cek apakah AI bisa langsung menang
+      let move = findBestSpot('O');
+      // 2. Cek apakah harus blokir pemain X
+      if (move === null) move = findBestSpot('X');
+      // 3. Ambil tengah jika kosong
+      if (move === null && board[4] === '') move = 4;
+      // 4. Pilih acak dari kotak kosong
+      if (move === null) {
+        const empty = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+        move = empty[Math.floor(Math.random() * empty.length)];
+      }
+
+      makeMove(move, 'O');
+    }
+
+    function findBestSpot(player) {
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        const vals = [board[a], board[b], board[c]];
+        if (vals.filter(v => v === player).length === 2 && vals.includes('')) {
+          return pattern[vals.indexOf('')];
+        }
+      }
+      return null;
+    }
+
+    function checkWin(player) {
+      for (let pattern of winPatterns) {
+        if (pattern.every(i => board[i] === player)) {
+          return pattern;
+        }
+      }
+      return null;
+    }
+
+    function updateScoreDisplay() {
+      scoreXEl.textContent = scores.X;
+      document.getElementById('scoreO').textContent = scores.O;
+      scoreDrawEl.textContent = scores.draw;
+    }
+
+    function restartGame() {
+      board = ['', '', '', '', '', '', '', '', ''];
+      currentPlayer = 'X';
+      gameActive = true;
+      statusEl.textContent = 'Giliran Pemain X';
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.className = 'cell';
+      });
+    }
+
+    function resetScores() {
+      scores = { X: 0, O: 0, draw: 0 };
+      updateScoreDisplay();
+      restartGame();
+    }
+  </script>
+</body>
+</html>
