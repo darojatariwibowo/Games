@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Duel Koboi - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #92400e 0%, #b45309 50%, #451a03 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(28, 25, 23, 0.9);
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid #f59e0b;
+      background: linear-gradient(180deg, #f59e0b 0%, #fbbf24 55%, #b45309 55%, #78350f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sun {
+      position: absolute;
+      top: 18px;
+      right: 36px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(254, 240, 138, 0.9);
+      box-shadow: 0 0 30px rgba(254, 240, 138, 0.7);
+    }
+
+    .signal-box {
+      z-index: 2;
+      background: rgba(28, 25, 23, 0.75);
+      color: #fde047;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      border: 2px solid rgba(253, 224, 71, 0.5);
+      text-align: center;
+      min-width: 160px;
+    }
+
+    .signal-box.fire {
+      background: #dc2626;
+      color: #fff;
+      border-color: #fde047;
+      transform: scale(1.1);
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.8);
+    }
+
+    .cowboys-row {
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding-bottom: 6px;
+    }
+
+    .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fighter .emoji {
+      font-size: 4.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
+      transition: transform 0.15s;
+    }
+
+    .fighter .label {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+
+    .fighter.fall .emoji {
+      transform: rotate(90deg) translateY(12px);
+      opacity: 0.65;
+    }
+
+    .fighter.shoot .emoji {
+      transform: scale(1.15);
+    }
+
+    .vs {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #451a03;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+      padding-bottom: 24px;
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.1s;
+      z-index: 5;
+    }
+
+    .flash.show { opacity: 1; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+      z-index: 10;
+      cursor: default;
+    }
+
+    .overlay h2 {
+      font-size: 1.65rem;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .overlay p {
+      font-size: 0.9rem;
+      color: #e7e5e4;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78350f;
+    }
+
+    .play-btn:active { transform: translateY(2px); }
+
+    .stats-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #a8a29e;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" type="button" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <div class="hud">
+      <div>Ronde: <span id="roundEl" style="color:#fde047;">1</span></div>
+      <div>Skor: <span id="scoreEl" style="color:#4ade80;">0</span></div>
+      <div>Best: <span id="bestEl" style="color:#38bdf8;">0</span></div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="sun"></div>
+      <div class="flash" id="flash"></div>
+
+      <div class="signal-box" id="signalBox">SIAP...</div>
+
+      <div class="cowboys-row">
+        <div class="fighter" id="playerBox">
+          <div class="emoji">🤠</div>
+          <div class="label">KAMU</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter" id="enemyBox">
+          <div class="emoji">🧔</div>
+          <div class="label" id="enemyLabel">LAWANKU</div>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">🤠 Duel Koboi</h2>
+        <p id="overlayDesc">Tunggu sampai muncul tanda <b>TEMBAK!</b><br>Jangan menembak duluan atau kamu langsung kalah!</p>
+        <button class="play-btn" id="startBtn" type="button">Mulai Duel ▶</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div>Refleks Tercepat: <span id="bestTimeEl" style="color:#fde047;">-</span></div>
+      <div>Refleks Terakhir: <span id="lastTimeEl" style="color:#38bdf8;">-</span></div>
+    </div>
+
+    <div class="hint">HP: Ketuk layar gurun • Laptop: Klik mouse atau tekan Spasi</div>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const signalBox = document.getElementById('signalBox');
+    const playerBox = document.getElementById('playerBox');
+    const enemyBox = document.getElementById('enemyBox');
+    const flash = document.getElementById('flash');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const roundEl = document.getElementById('roundEl');
+    const scoreEl = document.getElementById('scoreEl');
+    const bestEl = document.getElementById('bestEl');
+    const bestTimeEl = document.getElementById('bestTimeEl');
+    const lastTimeEl = document.getElementById('lastTimeEl');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let isSoundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, vol = 0.09) {
+      if (!isSoundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    let bestScore = 0;
+    let bestTime = null;
+    try {
+      bestScore = Number(localStorage.getItem('cowboyBestScore')) || 0;
+      const bt = localStorage.getItem('cowboyBestTime');
+      if (bt) bestTime = Number(bt);
+    } catch (e) {}
+
+    bestEl.textContent = bestScore;
+    if (bestTime) bestTimeEl.textContent = `${bestTime} ms`;
+
+    let round = 1;
+    let score = 0;
+    let state = 'idle'; // 'idle' | 'waiting' | 'fire' | 'ended'
+    let fireTime = 0;
+    let waitTimer = null;
+    let enemyTimer = null;
+
+    function triggerFlash() {
+      flash.classList.add('show');
+      setTimeout(() => flash.classList.remove('show'), 90);
+    }
+
+    function startRound() {
+      clearTimeout(waitTimer);
+      clearTimeout(enemyTimer);
+      state = 'waiting';
+      playerBox.className = 'fighter';
+      enemyBox.className = 'fighter';
+      signalBox.className = 'signal-box';
+      signalBox.textContent = 'SIAP...';
+      overlay.style.display = 'none';
+
+      roundEl.textContent = round;
+      scoreEl.textContent = score;
+
+      // Jeda acak 1.5 - 4.2 detik sebelum tanda TEMBAK
+      const delay = 1500 + Math.random() * 2700;
+      waitTimer = setTimeout(() => {
+        if (state !== 'waiting') return;
+        state = 'fire';
+        fireTime = performance.now();
+        signalBox.className = 'signal-box fire';
+        signalBox.textContent = 'TEMBAK! 🔫';
+        playTone(760, 'square', 0.14, 0.08);
+
+        // Waktu reaksi lawan makin cepat tiap ronde
+        const enemyReaction = Math.max(260, 920 - (round - 1) * 65 + Math.random() * 140);
+        enemyTimer = setTimeout(() => {
+          if (state !== 'fire') return;
+          enemyShoot();
+        }, enemyReaction);
+      }, delay);
+    }
+
+    function playerShoot() {
+      if (state === 'waiting') {
+        // Menembak duluan (foul)
+        clearTimeout(waitTimer);
+        state = 'ended';
+        playTone(150, 'sawtooth', 0.25, 0.1);
+        playerBox.classList.add('fall');
+        signalBox.textContent = 'CURANG / DULUAN!';
+        endGame('⚠️ Terlalu Cepat!', 'Kamu menembak sebelum aba-aba TEMBAK! Duel berakhir.');
+      } else if (state === 'fire') {
+        clearTimeout(enemyTimer);
+        const reaction = Math.round(performance.now() - fireTime);
+        state = 'ended';
+        triggerFlash();
+        playTone(180, 'sawtooth', 0.12, 0.12);
+        playTone(620, 'triangle', 0.2, 0.08);
+        playerBox.classList.add('shoot');
+        enemyBox.classList.add('fall');
+
+        lastTimeEl.textContent = `${reaction} ms`;
+        if (bestTime === null || reaction < bestTime) {
+          bestTime = reaction;
+          bestTimeEl.textContent = `${bestTime} ms`;
+          try { localStorage.setItem('cowboyBestTime', bestTime); } catch (e) {}
+        }
+
+        const bonus = Math.max(50, Math.round(500 - reaction / 2));
+        score += 100 + bonus;
+        scoreEl.textContent = score;
+        if (score > bestScore) {
+          bestScore = score;
+          bestEl.textContent = bestScore;
+          try { localStorage.setItem('cowboyBestScore', bestScore); } catch (e) {}
+        }
+
+        round++;
+        setTimeout(() => {
+          overlayTitle.textContent = '🏆 Menang!';
+          overlayDesc.textContent = `Refleksmu: ${reaction} ms! (+${100 + bonus} poin)`;
+          startBtn.textContent = `Lanjut Ronde ${round} ▶`;
+          overlay.style.display = 'flex';
+        }, 550);
+      }
+    }
+
+    function enemyShoot() {
+      state = 'ended';
+      triggerFlash();
+      playTone(120, 'sawtooth', 0.28, 0.12);
+      enemyBox.classList.add('shoot');
+      playerBox.classList.add('fall');
+      signalBox.textContent = 'TERTEMBAK!';
+      endGame('💀 Kamu Kalah!', `Lawan lebih cepat di Ronde ${round}. Skor akhir: ${score}`);
+    }
+
+    function endGame(title, desc) {
+      setTimeout(() => {
+        round = 1;
+        score = 0;
+        overlayTitle.textContent = title;
+        overlayDesc.textContent = desc;
+        startBtn.textContent = 'Main Lagi 🔄';
+        overlay.style.display = 'flex';
+      }, 550);
+    }
+
+    arena.addEventListener('pointerdown', (e) => {
+      if (e.target === startBtn) return;
+      if (state === 'waiting' || state === 'fire') {
+        playerShoot();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && (state === 'waiting' || state === 'fire')) {
+        e.preventDefault();
+        playerShoot();
+      }
+    });
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startRound();
+    });
+  </script>
+</body>
+</html>
