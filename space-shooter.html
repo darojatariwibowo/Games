@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Space Shooter - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(2, 6, 23, 0.85);
+      border: 2px solid rgba(99, 102, 241, 0.5);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #4f46e5;
+      background: #020617;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+    }
+
+    .overlay h2 {
+      font-size: 1.7rem;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .overlay p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #312e81;
+    }
+
+    .play-btn:active {
+      transform: translateY(2px);
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" type="button" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <div class="hud">
+      <div id="livesEl">❤️❤️❤️</div>
+      <div>Skor: <span id="scoreEl" style="color:#fde047;">0</span></div>
+      <div>Best: <span id="highScoreEl" style="color:#38bdf8;">0</span></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="360" height="480"></canvas>
+
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">🚀 Space Shooter</h2>
+        <p id="overlayDesc">Geser pesawat & hancurkan semua batu meteor sebelum menabrakmu!</p>
+        <button class="play-btn" id="startBtn" type="button">Mulai Main ▶</button>
+      </div>
+    </div>
+
+    <div class="hint">HP: Geser jari di layar • Laptop: Panah Kiri/Kanan atau A/D</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('scoreEl');
+    const highScoreEl = document.getElementById('highScoreEl');
+    const livesEl = document.getElementById('livesEl');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let isSoundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, vol = 0.06) {
+      if (!isSoundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    let highScore = 0;
+    try { highScore = Number(localStorage.getItem('spaceShooterHigh')) || 0; } catch (e) {}
+    highScoreEl.textContent = highScore;
+
+    // Bintang latar belakang
+    const stars = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      s: Math.random() * 2 + 1,
+      v: Math.random() * 1.5 + 0.5
+    }));
+
+    let player, bullets, rocks, particles;
+    let score = 0;
+    let lives = 3;
+    let running = false;
+    let frame = 0;
+    let keys = { left: false, right: false };
+
+    function resetGame() {
+      player = { x: canvas.width / 2, y: canvas.height - 52, w: 34, h: 36, speed: 5 };
+      bullets = [];
+      rocks = [];
+      particles = [];
+      score = 0;
+      lives = 3;
+      frame = 0;
+      updateHud();
+      overlay.style.display = 'none';
+      running = true;
+      requestAnimationFrame(loop);
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+    }
+
+    // Kontrol Keyboard
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+    });
+
+    // Kontrol Sentuh (HP) & Mouse
+    function moveToPointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const x = (clientX - rect.left) * scaleX;
+      player.x = Math.max(20, Math.min(canvas.width - 20, x));
+    }
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!running) return;
+      e.preventDefault();
+      moveToPointer(e.touches[0].clientX);
+    }, { passive: false });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!running || e.buttons !== 1) return;
+      moveToPointer(e.clientX);
+    });
+
+    function spawnRock() {
+      const r = Math.random() * 14 + 14;
+      const x = Math.random() * (canvas.width - r * 2) + r;
+      const speed = 1.6 + Math.min(score / 180, 3.2) + Math.random() * 1.1;
+      rocks.push({ x, y: -r, r, speed, hp: r > 22 ? 2 : 1, rot: Math.random() * Math.PI });
+    }
+
+    function explode(x, y, color) {
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 5,
+          vy: (Math.random() - 0.5) * 5,
+          life: 22,
+          color
+        });
+      }
+    }
+
+    function loop() {
+      if (!running) return;
+      frame++;
+
+      // Background
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Bintang
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      stars.forEach(st => {
+        st.y += st.v;
+        if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
+        ctx.fillRect(st.x, st.y, st.s, st.s);
+      });
+
+      // Gerak pesawat
+      if (keys.left) player.x -= player.speed;
+      if (keys.right) player.x += player.speed;
+      player.x = Math.max(20, Math.min(canvas.width - 20, player.x));
+
+      // Tembak otomatis setiap 12 frame
+      if (frame % 12 === 0) {
+        bullets.push({ x: player.x, y: player.y - 18, v: 7.5 });
+        playTone(760, 'square', 0.04, 0.025);
+      }
+
+      // Spawn batu meteor
+      const spawnRate = Math.max(26, 56 - Math.floor(score / 60));
+      if (frame % spawnRate === 0) spawnRock();
+
+      // Update & gambar peluru
+      ctx.fillStyle = '#38bdf8';
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.y -= b.v;
+        ctx.fillRect(b.x - 2.5, b.y - 10, 5, 12);
+        if (b.y < -15) bullets.splice(i, 1);
+      }
+
+      // Update & gambar batu
+      for (let i = rocks.length - 1; i >= 0; i--) {
+        const rk = rocks[i];
+        rk.y += rk.speed;
+        rk.rot += 0.03;
+
+        // Gambar meteor
+        ctx.save();
+        ctx.translate(rk.x, rk.y);
+        ctx.rotate(rk.rot);
+        ctx.fillStyle = rk.hp > 1 ? '#b45309' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(0, 0, rk.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = rk.hp > 1 ? '#fbbf24' : '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Cek kena peluru
+        let hit = false;
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          const b = bullets[j];
+          const dist = Math.hypot(b.x - rk.x, b.y - rk.y);
+          if (dist < rk.r + 5) {
+            bullets.splice(j, 1);
+            rk.hp--;
+            if (rk.hp <= 0) {
+              score += 10;
+              updateHud();
+              explode(rk.x, rk.y, '#fbbf24');
+              playTone(220, 'sawtooth', 0.1, 0.05);
+              rocks.splice(i, 1);
+              hit = true;
+            } else {
+              playTone(340, 'triangle', 0.05, 0.04);
+            }
+            break;
+          }
+        }
+        if (hit) continue;
+
+        // Cek tabrak pesawat atau lewat bawah
+        const distPlayer = Math.hypot(player.x - rk.x, player.y - rk.y);
+        if (distPlayer < rk.r + 14 || rk.y > canvas.height + rk.r) {
+          rocks.splice(i, 1);
+          lives--;
+          explode(player.x, player.y, '#ef4444');
+          playTone(130, 'sawtooth', 0.22, 0.08);
+          updateHud();
+          if (lives <= 0) return gameOver();
+        }
+      }
+
+      // Gambar partikel ledakan
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        ctx.globalAlpha = p.life / 22;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      // Gambar pesawat pemain
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      // Api roket
+      ctx.fillStyle = frame % 4 < 2 ? '#f59e0b' : '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-6, 14);
+      ctx.lineTo(0, 24 + Math.random() * 5);
+      ctx.lineTo(6, 14);
+      ctx.fill();
+      // Sayap
+      ctx.fillStyle = '#6366f1';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(18, 14);
+      ctx.lineTo(-18, 14);
+      ctx.closePath();
+      ctx.fill();
+      // Badan
+      ctx.fillStyle = '#e0e7ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(7, 12);
+      ctx.lineTo(-7, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      running = false;
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem('spaceShooterHigh', highScore); } catch (e) {}
+        highScoreEl.textContent = highScore;
+      }
+      overlayTitle.textContent = '💥 Game Over!';
+      overlayDesc.textContent = `Skor kamu: ${score} • Best: ${highScore}`;
+      startBtn.textContent = 'Main Lagi 🔄';
+      overlay.style.display = 'flex';
+    }
+
+    startBtn.addEventListener('click', resetGame);
+  </script>
+</body>
+</html>
