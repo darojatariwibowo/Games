@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tembak Bebek - Portal Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0f172a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #38bdf8;
+      background: #38bdf8;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bottom-hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .ammo-box {
+      color: #fde047;
+      letter-spacing: 2px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+      cursor: default;
+    }
+
+    .overlay h2 {
+      font-size: 1.65rem;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .overlay p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #14532d;
+    }
+
+    .play-btn:active {
+      transform: translateY(2px);
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅ Kembali ke Portal</a>
+    <button class="sound-btn" id="soundToggle" type="button" title="Suara">🔊</button>
+  </div>
+
+  <div class="game-card">
+    <div class="hud">
+      <div id="livesEl">❤️❤️❤️</div>
+      <div>Skor: <span id="scoreEl" style="color:#fde047;">0</span></div>
+      <div>Best: <span id="highScoreEl" style="color:#38bdf8;">0</span></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="400" height="300"></canvas>
+
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">🦆 Tembak Bebek</h2>
+        <p id="overlayDesc">Ketuk / klik bebek yang terbang sebelum kabur!<br>Bebek Emas = +250 poin!</p>
+        <button class="play-btn" id="startBtn" type="button">Mulai Main ▶</button>
+      </div>
+    </div>
+
+    <div class="bottom-hud">
+      <div class="ammo-box">Peluru: <span id="ammoEl">▮▮▮</span></div>
+      <div>Tertembak: <span id="hitsEl" style="color:#4ade80;">0</span></div>
+    </div>
+
+    <div class="hint">HP: Sentuh bebek untuk menembak • Laptop: Klik dengan mouse</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('scoreEl');
+    const highScoreEl = document.getElementById('highScoreEl');
+    const livesEl = document.getElementById('livesEl');
+    const ammoEl = document.getElementById('ammoEl');
+    const hitsEl = document.getElementById('hitsEl');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const soundToggle = document.getElementById('soundToggle');
+
+    let isSoundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, vol = 0.08) {
+      if (!isSoundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playShotSound() {
+      playTone(140, 'sawtooth', 0.09, 0.12);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      isSoundOn = !isSoundOn;
+      soundToggle.textContent = isSoundOn ? '🔊' : '🔇';
+    });
+
+    let highScore = 0;
+    try { highScore = Number(localStorage.getItem('duckHuntHigh')) || 0; } catch (e) {}
+    highScoreEl.textContent = highScore;
+
+    let score = 0;
+    let hits = 0;
+    let lives = 3;
+    let ammo = 3;
+    let running = false;
+    let frame = 0;
+    let flashAlpha = 0;
+    let duck = null;
+    let popups = [];
+
+    function spawnDuck() {
+      const fromLeft = Math.random() < 0.5;
+      const isGolden = Math.random() < 0.2;
+      const baseSpeed = 2.1 + Math.min(hits * 0.15, 3.0);
+      duck = {
+        x: fromLeft ? 25 : canvas.width - 25,
+        y: 225,
+        vx: (fromLeft ? 1 : -1) * (baseSpeed + (isGolden ? 1.2 : 0)),
+        vy: -(1.4 + Math.random() * 1.1),
+        r: 24,
+        isGolden,
+        state: 'flying', // 'flying' | 'falling'
+        wing: 0
+      };
+      ammo = 3;
+      updateHud();
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      hitsEl.textContent = hits;
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+      ammoEl.textContent = ammo > 0 ? '▮'.repeat(ammo) : 'KOSONG';
+    }
+
+    function resetGame() {
+      score = 0;
+      hits = 0;
+      lives = 3;
+      frame = 0;
+      popups = [];
+      spawnDuck();
+      overlay.style.display = 'none';
+      running = true;
+      requestAnimationFrame(loop);
+    }
+
+    function handleShoot(clientX, clientY) {
+      if (!running || !duck || duck.state !== 'flying' || ammo <= 0) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) * (canvas.width / rect.width);
+      const y = (clientY - rect.top) * (canvas.height / rect.height);
+
+      ammo--;
+      flashAlpha = 0.45;
+      playShotSound();
+
+      const dist = Math.hypot(x - duck.x, y - duck.y);
+      if (dist <= duck.r + 14) {
+        const pts = duck.isGolden ? 250 : 100;
+        score += pts;
+        hits++;
+        duck.state = 'falling';
+        duck.vx = 0;
+        duck.vy = 2;
+        popups.push({ x: duck.x, y: duck.y - 10, text: `+${pts}`, life: 40, color: duck.isGolden ? '#fde047' : '#ffffff' });
+        playTone(680, 'triangle', 0.16, 0.08);
+      } else {
+        popups.push({ x, y, text: 'MISS', life: 25, color: '#ef4444' });
+      }
+      updateHud();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handleShoot(e.clientX, e.clientY);
+    });
+
+    function drawBackground() {
+      // Langit
+      const sky = ctx.createLinearGradient(0, 0, 0, 230);
+      sky.addColorStop(0, '#0ea5e9');
+      sky.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Awan sederhana
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.arc(80, 60, 22, 0, Math.PI * 2);
+      ctx.arc(105, 55, 26, 0, Math.PI * 2);
+      ctx.arc(130, 62, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(285, 78, 18, 0, Math.PI * 2);
+      ctx.arc(308, 72, 24, 0, Math.PI * 2);
+      ctx.arc(330, 79, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bukit hijau
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 230, canvas.width, 70);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.arc(60, 232, 42, Math.PI, 0);
+      ctx.arc(170, 232, 35, Math.PI, 0);
+      ctx.arc(320, 232, 50, Math.PI, 0);
+      ctx.fill();
+
+      // Tanah cokelat
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(0, 258, canvas.width, 42);
+    }
+
+    function drawDuck() {
+      if (!duck) return;
+      ctx.save();
+      ctx.translate(duck.x, duck.y);
+      if (duck.state === 'flying' && duck.vx < 0) ctx.scale(-1, 1);
+      if (duck.state === 'falling') ctx.rotate(Math.PI * 0.5);
+
+      const flap = Math.sin(frame * 0.45) * 8;
+
+      // Sayap belakang
+      ctx.fillStyle = duck.isGolden ? '#ca8a04' : '#334155';
+      ctx.beginPath();
+      ctx.ellipse(-2, -6 + flap * 0.5, 13, 7, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Badan
+      ctx.fillStyle = duck.isGolden ? '#facc15' : '#475569';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 18, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kepala
+      ctx.fillStyle = duck.isGolden ? '#fde047' : '#15803d';
+      ctx.beginPath();
+      ctx.arc(14, -7, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Paruh
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(21, -8);
+      ctx.lineTo(31, -5);
+      ctx.lineTo(21, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mata
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(16, -9, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function loop() {
+      if (!running) return;
+      frame++;
+
+      drawBackground();
+
+      if (duck) {
+        duck.x += duck.vx;
+        duck.y += duck.vy;
+
+        if (duck.state === 'flying') {
+          // Pantul di tepi kiri/kanan sedikit jika masih ada peluru
+          if (duck.y < 28) duck.vy = Math.abs(duck.vy) * 0.6;
+          if (duck.x < -35 || duck.x > canvas.width + 35) {
+            lives--;
+            playTone(190, 'sawtooth', 0.2, 0.08);
+            updateHud();
+            if (lives <= 0) return gameOver();
+            spawnDuck();
+          }
+        } else if (duck.state === 'falling') {
+          duck.vy += 0.35;
+          if (duck.y > 260) {
+            spawnDuck();
+          }
+        }
+      }
+
+      drawDuck();
+
+      // Teks popup skor
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 0.8;
+        p.life--;
+        ctx.globalAlpha = Math.max(0, p.life / 40);
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 16px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+        if (p.life <= 0) popups.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      // Kilatan tembakan
+      if (flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        flashAlpha -= 0.08;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      running = false;
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem('duckHuntHigh', highScore); } catch (e) {}
+        highScoreEl.textContent = highScore;
+      }
+      overlayTitle.textContent = '🦆 Game Over!';
+      overlayDesc.textContent = `Skor akhir: ${score} • Bebek tertembak: ${hits} • Best: ${highScore}`;
+      startBtn.textContent = 'Main Lagi 🔄';
+      overlay.style.display = 'flex';
+    }
+
+    startBtn.addEventListener('click', resetGame);
+    drawBackground();
+  </script>
+</body>
+</html>
